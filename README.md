@@ -27,15 +27,29 @@ DATABASE_URL=postgres://kuturf:kuturf@localhost:5432/kuturf npm run create-platf
 
 | Role | Access |
 | --- | --- |
-| KuTurf Hub admin | Every turf, plus adding turfs and resetting passwords |
-| Turf admin | Everything in their own turf: bookings, pitches, prices, team, settings |
-| Turf staff | Their own turf's bookings: walk-ins, check-ins, maintenance blocks |
+| KuTurf Hub admin | Every turf, plus adding turfs and resetting passwords, and recording payouts and refunds |
+| Turf admin | Everything in their own turf: bookings, pitches, prices, payments, team, settings |
+| Turf staff | Their own turf's bookings: walk-ins, cash, check-ins, maintenance blocks |
 | Player | Their own bookings: book, add teams and players, share, cancel |
 | Anyone with a match link | That match's time, place, teams and players |
 
-Until Mobile Money is connected, online bookings are confirmed straight away and paid at
-the turf, and each player can have three upcoming bookings. On a live site, set `APP_URL`
-to its public address so QR codes point to the right place.
+Each player can have three upcoming bookings. On a live site, set `APP_URL` to its public
+address so QR codes point to the right place.
+
+## Payments
+
+There is no real payment company connected yet. `PAYMENT_PROVIDER` decides what happens:
+
+- `simulator`: players "pay" on a test page that moves no money. For testing only.
+- empty: online bookings are confirmed straight away and paid at the turf.
+
+To connect a real company, write another `PaymentProvider` in `src/lib/payments/provider.ts`.
+The rules for deposits, late payments, refunds and what each turf is owed stay the same.
+
+Mobile Money goes to KuTurf Hub, which pays turfs and refunds players itself. The site keeps
+the records at `/admin/money` but never sends money. A scheduler should call
+`POST /api/payments/check` every minute with `Authorization: Bearer <CRON_SECRET>`, to pick up
+payments from players who closed the page.
 
 ## Tests
 
@@ -57,7 +71,7 @@ One branch per feature, with closely related features grouped, each merged into 
 | `feature/foundations` | Project setup, database design, double-booking protection |
 | `feature/turf-admin` | Sign-in, turf admins and staff, pitches, time slots and prices, walk-ins, maintenance |
 | `feature/player-booking` | Availability calendar, booking, teams and players, shared match page and QR code |
-| `feature/payments` | Mobile Money deposits, balances, refunds owed, the admin's payments view, SMS confirmations |
+| `feature/payments` | Mobile Money deposits, balances, refunds owed, the admin's payments view, payouts to turfs |
 
 ## Database
 

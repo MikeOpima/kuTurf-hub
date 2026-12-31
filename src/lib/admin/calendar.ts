@@ -1,7 +1,9 @@
 import type { Pool } from "pg";
 import type { TurfRole } from "../auth/accounts";
 import { reserve } from "../bookings/reserve";
+import { inTransaction } from "../db";
 import { UserError } from "../errors";
+import { oweCancellationRefunds, PAID_UGX } from "../payments/core";
 import type { RateTier } from "./timetable";
 
 export type CalendarBooking = {
@@ -14,6 +16,7 @@ export type CalendarBooking = {
   name: string | null;
   phone: string | null;
   totalUgx: number;
+  paidUgx: number;
   checkedInAt: Date | null;
   shareToken: string;
 };
@@ -37,7 +40,7 @@ export async function getDay(pool: Pool, turfId: string, date: string) {
     pool.query<CalendarBooking>(
       `SELECT b.id, b.pitch_id AS "pitchId", b.booking_type AS type, b.status, b.starts_at AS "startsAt",
               b.ends_at AS "endsAt", COALESCE(b.customer_name, u.full_name) AS name,
-              COALESCE(b.customer_phone, u.phone_msisdn) AS phone, b.total_ugx AS "totalUgx",
+              COALESCE(b.customer_phone, u.phone_msisdn) AS phone, b.total_ugx AS "totalUgx", ${PAID_UGX} AS "paidUgx",
               b.checked_in_at AS "checkedInAt", b.share_token AS "shareToken"
        FROM bookings b JOIN pitches p ON p.id = b.pitch_id LEFT JOIN users u ON u.id = b.booked_by
        WHERE p.turf_id = $1 AND (${ACTIVE} OR b.status = 'CANCELLED')
@@ -68,10 +71,10 @@ export async function listFreeSlots(pool: Pool, turfId: string, date: string): P
 /** The exact times and price of a weekly slot on a date, or an error if it can't be booked. */
 export async function getOpenSlot(pool: Pool, turfId: string, slotId: string, date: string) {
   const { rows } = await pool.query<{
-    pitchId: string; pitchName: string; startsAt: Date; endsAt: Date; priceUgx: number; hasStarted: boolean; isOver: boolean;
+    pitchId: string; pitchName: string; startsAt: Date; endsAt: Date; priceUgx: number; depositPercent: number; hasStarted: boolean; isOver: boolean;
   }>(
     `SELECT ts.pitch_id AS "pitchId", p.name AS "pitchName", s.starts_at AS "startsAt", e.ends_at AS "endsAt",
-            ts.price_ugx AS "priceUgx", s.starts_at <= NOW() AS "hasStarted", e.ends_at <= NOW() AS "isOver"
+            ts.price_ugx AS "priceUgx", p.deposit_percent AS "depositPercent", s.starts_at <= NOW() AS "hasStarted", e.ends_at <= NOW() AS "isOver"
      FROM time_slots ts JOIN pitches p ON p.id = ts.pitch_id ${SLOT_TIMES}
      WHERE p.turf_id = $1 AND p.is_active AND ts.is_available AND ts.id = $3
        AND ts.day_of_week = EXTRACT(DOW FROM $2::date)`,
@@ -118,15 +121,18 @@ export async function blockPitch(
   await reserve(pool, { type: "MAINTENANCE", createdBy: staffId, totalUgx: 0, depositUgx: 0, ...block });
 }
 
-/** Only admins can cancel a player's online booking, because money may be owed back. */
+/** Everything paid is owed back. Only admins can cancel a player's online booking. */
 export async function cancelBooking(pool: Pool, turfId: string, userId: string, role: TurfRole, bookingId: string): Promise<void> {
-  const { rowCount } = await pool.query(
+  await inTransaction(pool, async (client) => {
+  const { rowCount } = await client.query(
     `UPDATE bookings b SET status = 'CANCELLED', cancelled_at = NOW(), cancelled_by = $3
      FROM pitches p WHERE p.id = b.pitch_id AND p.turf_id = $1 AND b.id = $2
        AND b.status = 'CONFIRMED' AND b.ends_at > NOW() AND ($4 = 'ADMIN' OR b.booking_type <> 'ONLINE')`,
     [turfId, bookingId, userId, role],
   );
   if (!rowCount) throw new UserError("This booking can't be cancelled any more, or needs an admin to cancel it.");
+  await oweCancellationRefunds(client, bookingId, false);
+  });
 }
 
 export async function setCheckedIn(pool: Pool, turfId: string, bookingId: string, checkedIn: boolean): Promise<void> {

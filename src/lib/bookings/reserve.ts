@@ -1,4 +1,4 @@
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { inTransaction } from "../db";
 import { UserError } from "../errors";
 
@@ -14,6 +14,14 @@ export class SlotTakenError extends UserError {
     super("There is already a booking at this time.");
     this.name = "SlotTakenError";
   }
+}
+
+/**
+ * One change to a pitch's calendar at a time, so simultaneous requests queue up
+ * rather than deadlock. The bookings_no_overlap constraint is the real guarantee.
+ */
+export async function lockPitch(client: PoolClient, pitchId: string): Promise<void> {
+  await client.query("SELECT pg_advisory_xact_lock(hashtextextended('pitch:' || $1::text, 0))", [pitchId]);
 }
 
 type Reservation = {
@@ -52,12 +60,7 @@ export async function reserve(pool: Pool, r: Reservation): Promise<{ id: string;
           throw new UserError(`You can have ${MAX_UPCOMING_BOOKINGS} upcoming bookings at a time.`);
         }
       }
-      // One reservation at a time per pitch, so simultaneous requests queue up
-      // rather than deadlock. The bookings_no_overlap constraint is the real guarantee.
-      await client.query(
-        "SELECT pg_advisory_xact_lock(hashtextextended('pitch:' || $1::text, 0))",
-        [r.pitchId],
-      );
+      await lockPitch(client, r.pitchId);
       // clock_timestamp(), because NOW() is fixed before the wait for the lock.
       await client.query(
         `UPDATE bookings SET status = 'EXPIRED'

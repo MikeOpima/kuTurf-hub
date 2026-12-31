@@ -1,6 +1,7 @@
 import type { Pool } from "pg";
 import { getOpenSlot } from "../admin/calendar";
 import { reserve } from "../bookings/reserve";
+import { depositFor, oweCancellationRefunds, PAID_UGX } from "../payments/core";
 import { inTransaction } from "../db";
 import { UserError } from "../errors";
 import { addDays, isDate, kampalaDate } from "../time";
@@ -21,7 +22,9 @@ export type Match = {
   turf: Omit<PublicTurf, "id">;
   teams: Team[];
 };
-export type OwnMatch = Match & { totalUgx: number; shareToken: string; cancellationNoticeHours: number; canCancel: boolean };
+export type OwnMatch = Match & {
+  totalUgx: number; depositUgx: number; paidUgx: number; refundDueUgx: number; refundPaidUgx: number;
+  holdExpiresAt: Date | null; lastPayment: "PENDING" | "SUCCESSFUL" | "FAILED" | null; hasOpenPayment: boolean; shareToken: string; cancellationNoticeHours: number; canCancel: boolean };
 
 const TURF_COLUMNS = `t.id, t.slug, t.name, t.location_name AS location, t.map_url AS "mapUrl", t.contact_phone AS "contactPhone"`;
 
@@ -46,28 +49,30 @@ export async function getBookableSlot(pool: Pool, turfId: string, slotId: string
   return slot;
 }
 
-/** Until Mobile Money is connected, a booking is confirmed at once and paid at the turf. */
+/** Holds the slot while a deposit is paid. With payOnline off, or no deposit to pay, it is confirmed at once. */
 export async function bookSlot(
   pool: Pool,
   turfId: string,
   userId: string,
-  booking: { slotId: string; date: string; teams: Team[] },
-): Promise<string> {
+  booking: { slotId: string; date: string; teams: Team[]; payOnline: boolean },
+): Promise<{ id: string; held: boolean }> {
   const teams = checkTeams(booking.teams);
   const slot = await getBookableSlot(pool, turfId, booking.slotId, booking.date);
+  const depositUgx = booking.payOnline ? depositFor(slot.priceUgx, slot.depositPercent) : 0;
+  const held = depositUgx > 0;
   const { id } = await reserve(pool, {
     type: "ONLINE",
-    hold: false,
+    hold: held,
     bookedBy: userId,
     createdBy: userId,
     pitchId: slot.pitchId,
     startsAt: slot.startsAt,
     endsAt: slot.endsAt,
     totalUgx: slot.priceUgx,
-    depositUgx: 0,
+    depositUgx,
   });
   await saveTeams(pool, userId, id, teams);
-  return id;
+  return { id, held };
 }
 
 export function checkTeams(teams: Team[]): Team[] {
@@ -106,7 +111,13 @@ export async function saveTeams(pool: Pool, userId: string, bookingId: string, i
 
 const CAN_CANCEL = "(b.status = 'CONFIRMED' AND b.starts_at - make_interval(hours => t.cancellation_notice_hours) > NOW())";
 const SELECT_MATCH = `
-  SELECT b.id, b.status, b.starts_at AS "startsAt", b.ends_at AS "endsAt", u.full_name AS "bookedBy",
+  SELECT b.id, CASE WHEN b.status = 'HELD' AND b.hold_expires_at <= NOW() THEN 'EXPIRED' ELSE b.status END AS status,
+         b.deposit_ugx AS "depositUgx", ${PAID_UGX} AS "paidUgx", b.hold_expires_at AS "holdExpiresAt",
+         (SELECT COALESCE(SUM(amount_ugx), 0)::int FROM refunds WHERE booking_id = b.id AND status = 'DUE') AS "refundDueUgx",
+         (SELECT COALESCE(SUM(amount_ugx), 0)::int FROM refunds WHERE booking_id = b.id AND status = 'PAID') AS "refundPaidUgx",
+         (SELECT status FROM payments WHERE booking_id = b.id AND method <> 'CASH' ORDER BY id DESC LIMIT 1) AS "lastPayment",
+         EXISTS (SELECT 1 FROM payments WHERE booking_id = b.id AND status = 'PENDING' AND created_at > NOW() - INTERVAL '2 minutes') AS "hasOpenPayment",
+         b.starts_at AS "startsAt", b.ends_at AS "endsAt", u.full_name AS "bookedBy",
          p.name AS "pitchName", b.total_ugx AS "totalUgx", b.share_token AS "shareToken",
          t.cancellation_notice_hours AS "cancellationNoticeHours", ${CAN_CANCEL} AS "canCancel",
          json_build_object('slug', t.slug, 'name', t.name, 'location', t.location_name,
@@ -118,7 +129,8 @@ const SELECT_MATCH = `
   WHERE b.booking_type = 'ONLINE'`;
 
 export async function listOwnMatches(pool: Pool, userId: string): Promise<OwnMatch[]> {
-  return (await pool.query<OwnMatch>(`${SELECT_MATCH} AND b.booked_by = $1 AND b.status <> 'EXPIRED' ORDER BY b.starts_at DESC LIMIT 100`, [userId])).rows;
+  return (await pool.query<OwnMatch>(`${SELECT_MATCH} AND b.booked_by = $1 AND (b.status IN ('CONFIRMED', 'CANCELLED') OR b.hold_expires_at > NOW()
+         OR EXISTS (SELECT 1 FROM refunds WHERE booking_id = b.id)) ORDER BY b.starts_at DESC LIMIT 100`, [userId])).rows;
 }
 
 export async function getOwnMatch(pool: Pool, userId: string, bookingId: string): Promise<OwnMatch | null> {
@@ -134,14 +146,18 @@ export async function getSharedMatch(pool: Pool, token: string): Promise<Match |
   return { id, status, startsAt, endsAt, bookedBy, pitchName, turf, teams };
 }
 
+/** The deposit isn't refundable; anything paid above it is owed back. */
 export async function cancelOwnBooking(pool: Pool, userId: string, bookingId: string): Promise<void> {
-  const { rowCount } = await pool.query(
+  await inTransaction(pool, async (client) => {
+  const { rowCount } = await client.query(
     `UPDATE bookings b SET status = 'CANCELLED', cancelled_at = NOW(), cancelled_by = $1
      FROM pitches p JOIN turfs t ON t.id = p.turf_id
      WHERE p.id = b.pitch_id AND b.id = $2 AND b.booked_by = $1 AND ${CAN_CANCEL}`,
     [userId, bookingId],
   );
   if (!rowCount) throw new UserError("It's too late to cancel this booking here. Call the turf instead.");
+  await oweCancellationRefunds(client, bookingId, true);
+  });
 }
 
 /** Makes the old link and QR code stop working. */

@@ -6,7 +6,7 @@ import { requireTurf } from "@/lib/auth/session";
 import { getPool } from "@/lib/db";
 import { SIZE_LABELS, TIER_LABELS } from "@/lib/labels";
 import { addDays, formatDay, formatTime, formatUgx, isDate, kampalaDate } from "@/lib/time";
-import { blockAction, cancelAction, checkInAction, walkInAction } from "./actions";
+import { blockAction, cancelAction, cashAction, checkInAction, walkInAction } from "./actions";
 
 export default async function BookingsPage({ params, searchParams }: PageProps<"/admin/[turfId]">) {
   const { turf } = await requireTurf((await params).turfId);
@@ -136,7 +136,7 @@ function BookingRow({ booking: b, turfId, isAdmin, date }: { booking: CalendarBo
           <p>{b.name}</p>
           <p className="text-sm text-muted">
             {label}
-            {!blocked && `, ${formatUgx(b.totalUgx)}`}
+            {!blocked && `, ${formatUgx(b.totalUgx)}, ${b.paidUgx >= b.totalUgx ? "paid" : b.paidUgx > 0 ? `${formatUgx(b.totalUgx - b.paidUgx)} left` : "not paid"}`}
             {b.checkedInAt && `, arrived ${formatTime(b.checkedInAt)}`}
           </p>
           <p className="flex gap-4 text-sm">
@@ -151,10 +151,19 @@ function BookingRow({ booking: b, turfId, isAdmin, date }: { booking: CalendarBo
           </ActionForm>
         )}
       </div>
+      {!blocked && b.status === "CONFIRMED" && b.paidUgx < b.totalUgx && (
+        <details className="text-sm">
+          <summary>Record cash</summary>
+          <ActionForm key={b.paidUgx} action={cashAction} submit="Save cash received">
+            {ids}
+            <label className="field">Cash received, UGX<input name="amount" inputMode="numeric" defaultValue={b.totalUgx - b.paidUgx} required /></label>
+          </ActionForm>
+        </details>
+      )}
       {canCancel && (
         <details className="text-sm">
           <summary>{blocked ? "Remove block" : "Cancel booking"}</summary>
-          <p className="mb-2">{blocked ? "This opens the pitch for bookings again." : "This frees the slot for someone else and can't be undone."}</p>
+          <p className="mb-2">{blocked ? "This opens the pitch for bookings again." : `This frees the slot for someone else and can't be undone.${b.paidUgx > 0 ? ` ${formatUgx(b.paidUgx)} will be owed back to the customer.` : ""}`}</p>
           <ActionForm action={cancelAction} submit={blocked ? "Remove block" : "Yes, cancel it"} tone="danger">{ids}</ActionForm>
         </details>
       )}

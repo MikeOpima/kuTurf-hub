@@ -8,7 +8,7 @@ export function MatchDetails({ match }: { match: Match }) {
     <section className="card flex flex-col gap-4">
       {match.status === "CANCELLED" && <p className="font-semibold text-danger">This match has been cancelled.</p>}
       {match.status === "HELD" && <p className="font-semibold">Waiting for payment.</p>}
-      {match.status === "EXPIRED" && <p className="font-semibold text-danger">This booking wasn&apos;t paid for in time.</p>}
+      {match.status === "EXPIRED" && <p className="font-semibold text-danger">This booking wasn&apos;t confirmed, because no payment arrived in time.</p>}
       <div>
         <h1 className="text-xl font-semibold">{formatDay(kampalaDate(match.startsAt))}</h1>
         <p className="text-xl font-semibold tabular-nums">{formatTime(match.startsAt)} to {formatTime(match.endsAt)}</p>

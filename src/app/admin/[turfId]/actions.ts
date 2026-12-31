@@ -4,6 +4,7 @@ import type { ActionState } from "@/components/action-form";
 import { addWalkIn, blockPitch, cancelBooking, setCheckedIn } from "@/lib/admin/calendar";
 import { addSlots, clearDay, planSlots, RATE_TIERS, updateSlot } from "@/lib/admin/timetable";
 import { addMember, PITCH_SIZES, removeMember, savePitch, updateTurf } from "@/lib/admin/turfs";
+import { markRefundPaid, recordCash, voidCash } from "@/lib/payments/accounts";
 import { requireTurf } from "@/lib/auth/session";
 import { getPool } from "@/lib/db";
 import { UserError } from "@/lib/errors";
@@ -60,7 +61,31 @@ export async function checkInAction(_: ActionState, form: FormData) {
   });
 }
 
+export async function cashAction(_: ActionState, form: FormData) {
+  const { user, turf } = await requireTurf(form.get("turfId"));
+  return runAction(async () => {
+    await recordCash(getPool(), turf.id, user.id, id(form, "bookingId"), wholeNumber(form, "amount", "the cash received", 1, MAX_PRICE));
+    return "Cash recorded.";
+  });
+}
+
 // Admins only
+
+export async function voidCashAction(_: ActionState, form: FormData) {
+  const { turf } = await requireTurf(form.get("turfId"), "ADMIN");
+  return runAction(async () => {
+    await voidCash(getPool(), turf.id, id(form, "paymentId"));
+    return "Removed.";
+  });
+}
+
+export async function cashRefundPaidAction(_: ActionState, form: FormData) {
+  const { user, turf } = await requireTurf(form.get("turfId"), "ADMIN");
+  return runAction(async () => {
+    await markRefundPaid(getPool(), turf.id, user.id, id(form, "refundId"), null);
+    return "Marked as refunded.";
+  });
+}
 
 export async function savePitchAction(_: ActionState, form: FormData) {
   const { turf } = await requireTurf(form.get("turfId"), "ADMIN");
