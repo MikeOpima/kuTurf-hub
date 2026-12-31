@@ -142,6 +142,9 @@ function BookingRow({ booking: b, turfId, isAdmin, date }: { booking: CalendarBo
           <p className="flex gap-4 text-sm">
             {b.phone && <a href={`tel:+${b.phone}`} className="link">+{b.phone}</a>}
             {b.type === "ONLINE" && <Link href={`/m/${b.shareToken}`} className="link">Teams and players</Link>}
+            {!blocked && b.status === "CONFIRMED" && b.startsAt <= new Date() && (
+              <Link href={`/admin/${turfId}/results/${b.id}`} className="link">{b.score ? `Result ${b.score}` : "Enter result"}</Link>
+            )}
           </p>
         </div>
         {!blocked && b.status === "CONFIRMED" && (

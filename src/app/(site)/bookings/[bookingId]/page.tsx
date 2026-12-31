@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { PayFields } from "@/components/pay-fields";
 import { PaymentWatcher } from "@/components/payment-watcher";
 import { MatchDetails } from "@/components/match-details";
+import { MatchStats } from "@/components/match-stats";
 import { ShareButton } from "@/components/share-button";
 import { getAppUrl } from "@/lib/app-url";
 import { requireUser } from "@/lib/auth/session";
@@ -29,6 +30,7 @@ export default async function BookingPage({ params }: PageProps<"/bookings/[book
   return (
     <main className="flex flex-col gap-5">
       <MatchDetails match={match} />
+      <MatchStats bookingId={match.id} />
       <Payment match={match} phone={user.phone} />
       {active && qr && (
         <>

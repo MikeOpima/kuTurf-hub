@@ -8,6 +8,7 @@ export function TurfNav({ turfId, isAdmin }: { turfId: string; isAdmin: boolean 
   const base = `/admin/${turfId}`;
   const links = [
     { href: base, label: "Bookings" },
+    { href: `${base}/regulars`, label: "Regular teams" },
     ...(isAdmin
       ? [
           { href: `${base}/pitches`, label: "Pitches" },

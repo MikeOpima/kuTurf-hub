@@ -19,6 +19,7 @@ export type CalendarBooking = {
   paidUgx: number;
   checkedInAt: Date | null;
   shareToken: string;
+  score: string | null;
 };
 export type FreeSlot = {
   id: string;
@@ -41,7 +42,8 @@ export async function getDay(pool: Pool, turfId: string, date: string) {
       `SELECT b.id, b.pitch_id AS "pitchId", b.booking_type AS type, b.status, b.starts_at AS "startsAt",
               b.ends_at AS "endsAt", COALESCE(b.customer_name, u.full_name) AS name,
               COALESCE(b.customer_phone, u.phone_msisdn) AS phone, b.total_ugx AS "totalUgx", ${PAID_UGX} AS "paidUgx",
-              b.checked_in_at AS "checkedInAt", b.share_token AS "shareToken"
+              b.checked_in_at AS "checkedInAt", b.share_token AS "shareToken",
+              (SELECT string_agg(goals::text, ' – ' ORDER BY side DESC) FROM match_sides WHERE booking_id = b.id) AS score
        FROM bookings b JOIN pitches p ON p.id = b.pitch_id LEFT JOIN users u ON u.id = b.booked_by
        WHERE p.turf_id = $1 AND (${ACTIVE} OR b.status = 'CANCELLED')
          AND b.starts_at < ($2::date + 1)::timestamp AT TIME ZONE 'Africa/Kampala'
