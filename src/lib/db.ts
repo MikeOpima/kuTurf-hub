@@ -6,9 +6,11 @@ const globalForDb = globalThis as unknown as { pool?: Pool };
 /** In pages, await params or cookies first: the build runs each page up to that point, with no database. */
 export function getPool(): Pool {
   if (!globalForDb.pool) {
-    const connectionString = process.env.DATABASE_URL;
+    const connectionString = process.env.DATABASE_URL || process.env.NETLIFY_DB_URL;
     if (!connectionString) throw new Error("DATABASE_URL is not set");
     globalForDb.pool = new Pool({ connectionString });
+    // A database that sleeps or restarts drops idle connections. Unheard, that error would stop the server.
+    globalForDb.pool.on("error", (error) => console.error("Lost an idle database connection:", error.message));
   }
   return globalForDb.pool;
 }

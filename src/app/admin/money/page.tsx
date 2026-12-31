@@ -17,7 +17,7 @@ export default async function MoneyPage() {
     <main className="flex flex-col gap-5">
       <div>
         <h1 className="title">Money owed</h1>
-        <p className="text-muted">Send the money yourself first, then record it here. This page doesn&apos;t move any money.</p>
+        <p className="mt-2 text-muted">Send the money yourself first, then record it here. This page doesn&apos;t move any money.</p>
       </div>
       <section>
         <h2 className="mb-3 heading">To turfs</h2>

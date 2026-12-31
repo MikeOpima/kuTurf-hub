@@ -61,7 +61,7 @@ export default async function PitchPage({ params }: PageProps<"/admin/[turfId]/p
 
       <section className="card">
         <h2 className="heading">Weekly timetable</h2>
-        <p className="text-sm text-muted">Changes apply to new bookings. Bookings already made keep their time and price.</p>
+        <p className="mt-1 mb-3 text-sm text-muted">Changes apply to new bookings. Bookings already made keep their time and price.</p>
         {WEEK_FROM_MONDAY.map((day) => {
           const today = slots.filter((slot) => slot.day === day);
           if (!today.length) return <p key={day} className="border-t border-line py-2 text-muted">{DAYS[day]}: no slots</p>;
