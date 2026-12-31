@@ -18,7 +18,7 @@ export default function Home() {
     <main data-wide>
       {/* Pulled up so the picture runs behind the top bar. */}
       <section className="relative isolate -mt-19 flex min-h-[min(100svh,56rem)] items-end overflow-hidden bg-slate sm:-mt-20">
-        <Image src={hero} alt="" fill priority placeholder="blur" sizes="100vw" className="-z-10 object-cover object-[70%_50%]" />
+        <Image src={hero} alt="" fill priority placeholder="blur" sizes="100vw" className="-z-10 object-cover object-[72%_100%] sm:object-bottom" />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-night/60 via-night/15 to-transparent" />
         <div className="mx-auto w-full max-w-7xl px-5 pt-32 pb-10 sm:px-8 sm:pb-16">
           <h1 className="display">
