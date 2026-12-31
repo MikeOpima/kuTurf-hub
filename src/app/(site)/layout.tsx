@@ -1,31 +1,49 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
+import { Arrow, Person } from "@/components/icons";
+import { SiteBar } from "@/components/site-bar";
 import { currentUser } from "@/lib/auth/session";
 import { signOutAction } from "../sign-in/actions";
+
+const LINK = "flex min-h-11 items-center hover:text-turf";
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <header className="border-b border-line bg-white">
-        <div className="mx-auto flex min-h-14 w-full max-w-3xl items-center justify-between gap-4 px-4 py-1">
-          <Link href="/" className="font-semibold text-turf">KuTurf Hub</Link>
-          <Suspense>
-            <Account />
-          </Suspense>
-        </div>
-      </header>
-      <div className="mx-auto w-full max-w-3xl px-4 py-5">{children}</div>
+      <SiteBar
+        home="/"
+        links={
+          <>
+            <Link href="/" className={LINK}>Home</Link>
+            <Link href="/#turfs" className={LINK}>Turfs</Link>
+            <Link href="/#how-it-works" className={LINK}>How it works</Link>
+            <Link href="/bookings" className={LINK}>My bookings</Link>
+          </>
+        }
+      >
+        <Suspense>
+          <Account />
+        </Suspense>
+        <Link href="/#turfs" className="button">Book <span className="max-sm:hidden">a pitch</span><Arrow /></Link>
+      </SiteBar>
+      <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 has-[[data-wide]]:max-w-none has-[[data-wide]]:p-0 sm:py-12">{children}</div>
+      <footer className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 px-4 py-6 text-sm text-muted sm:px-8">
+        <p>KuTurf Hub. Football pitches across Uganda.</p>
+        <Link href="/admin" className={LINK}>Turf admin</Link>
+      </footer>
     </>
   );
 }
 
 async function Account() {
-  if (!(await currentUser())) return <Link href="/sign-in" className="py-3 text-sm">Sign in</Link>;
+  const user = await currentUser();
   return (
-    <div className="flex items-center gap-4 text-sm">
-      <Link href="/bookings" className="py-3">My bookings</Link>
-      <ActionForm action={signOutAction} submit="Sign out" tone="quiet" />
-    </div>
+    <>
+      {user && <div className="max-lg:hidden"><ActionForm action={signOutAction} submit="Sign out" tone="quiet" /></div>}
+      <Link href={user ? "/bookings" : "/sign-in"} aria-label={user ? "My bookings" : "Sign in"} className="grid size-11 place-items-center rounded-full hover:text-turf">
+        <Person />
+      </Link>
+    </>
   );
 }
