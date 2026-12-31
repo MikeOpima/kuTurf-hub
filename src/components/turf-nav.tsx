@@ -11,6 +11,7 @@ export function TurfNav({ turfId, isAdmin }: { turfId: string; isAdmin: boolean 
     ...(isAdmin
       ? [
           { href: `${base}/pitches`, label: "Pitches" },
+          { href: `${base}/payments`, label: "Payments" },
           { href: `${base}/team`, label: "Team" },
           { href: `${base}/settings`, label: "Settings" },
         ]

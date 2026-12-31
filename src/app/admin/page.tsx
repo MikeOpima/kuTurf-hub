@@ -28,6 +28,7 @@ export default async function TurfsPage() {
           ))}
         </ul>
       )}
+      {user.isPlatformAdmin && <p><Link href="/admin/money" className="link">Money owed to turfs and players</Link></p>}
       {user.isPlatformAdmin && (
         <div className="grid items-start gap-4 md:grid-cols-2">
           <section className="card">

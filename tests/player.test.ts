@@ -18,7 +18,7 @@ let rival: string;
 
 const slotIds = async (day = date) => (await listFreeSlots(pool, turfId, day)).map((slot) => slot.id);
 const book = async (userId = captain, index = 0) =>
-  bookSlot(pool, turfId, userId, { slotId: (await slotIds())[index], date, teams });
+  (await bookSlot(pool, turfId, userId, { slotId: (await slotIds())[index], date, teams, payOnline: false })).id;
 
 beforeAll(async () => {
   pool = await freshDatabase();
@@ -45,7 +45,7 @@ test("two players after the same slot: one gets it", async () => {
   // Pick the slot once: looking it up per player could give the second one the next free slot.
   const [slotId] = await slotIds();
   const results = await Promise.allSettled(
-    [captain, rival].map((userId) => bookSlot(pool, turfId, userId, { slotId, date, teams })),
+    [captain, rival].map((userId) => bookSlot(pool, turfId, userId, { slotId, date, teams, payOnline: false })),
   );
   expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
 });
@@ -59,7 +59,7 @@ test("booking confirms the slot at its price and removes it from the calendar", 
 
 test("slots in the past, too far ahead or on the wrong day are refused", async () => {
   const [slotId] = await slotIds();
-  const attempt = (day: string) => bookSlot(pool, turfId, captain, { slotId, date: day, teams });
+  const attempt = (day: string) => bookSlot(pool, turfId, captain, { slotId, date: day, teams, payOnline: false });
   await expect(attempt(addDays(date, -14))).rejects.toThrow("next 30 days");
   await expect(attempt(addDays(date, 28))).rejects.toThrow("next 30 days");
   await expect(attempt(addDays(date, 1))).rejects.toThrow("no longer open");
@@ -67,7 +67,7 @@ test("slots in the past, too far ahead or on the wrong day are refused", async (
 
 test("a player can't hold more than three upcoming bookings, even all at once", async () => {
   const ids = await slotIds();
-  const results = await Promise.allSettled(ids.slice(0, 6).map((slotId) => bookSlot(pool, turfId, captain, { slotId, date, teams })));
+  const results = await Promise.allSettled(ids.slice(0, 6).map((slotId) => bookSlot(pool, turfId, captain, { slotId, date, teams, payOnline: false })));
   expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(3);
 });
 

@@ -1,22 +1,25 @@
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { ActionForm } from "@/components/action-form";
+import { PayFields } from "@/components/pay-fields";
+import { PaymentWatcher } from "@/components/payment-watcher";
 import { MatchDetails } from "@/components/match-details";
 import { ShareButton } from "@/components/share-button";
 import { getAppUrl } from "@/lib/app-url";
 import { requireUser } from "@/lib/auth/session";
 import { getPool } from "@/lib/db";
 import { isId } from "@/lib/form";
-import { getOwnMatch, MAX_TEAMS } from "@/lib/player/bookings";
+import { getProvider } from "@/lib/payments/provider";
+import { getOwnMatch, MAX_TEAMS, type OwnMatch } from "@/lib/player/bookings";
 import { formatDay, formatTime, formatUgx, kampalaDate } from "@/lib/time";
-import { cancelOwnAction, replaceLinkAction, saveTeamsAction } from "../actions";
+import { cancelOwnAction, payAction, replaceLinkAction, saveTeamsAction } from "../actions";
 
 export default async function BookingPage({ params }: PageProps<"/bookings/[bookingId]">) {
   const { bookingId } = await params;
   const user = await requireUser(`/bookings/${encodeURIComponent(bookingId)}`);
   const match = isId(bookingId) ? await getOwnMatch(getPool(), user.id, bookingId) : null;
   if (!match) notFound();
-  const active = match.status === "CONFIRMED" || match.status === "HELD";
+  const active = match.status === "CONFIRMED";
   const url = `${await getAppUrl()}/m/${match.shareToken}`;
   // An image rather than inline SVG, so people can press and hold to save it.
   const qr = active ? await QRCode.toDataURL(url, { width: 480, margin: 2 }) : null;
@@ -26,7 +29,7 @@ export default async function BookingPage({ params }: PageProps<"/bookings/[book
   return (
     <main className="flex flex-col gap-5">
       <MatchDetails match={match} />
-      <p>Price: {formatUgx(match.totalUgx)}{active && ", paid at the turf"}</p>
+      <Payment match={match} phone={user.phone} />
       {active && qr && (
         <>
           <section className="card flex flex-col items-center gap-3 text-center">
@@ -66,7 +69,7 @@ export default async function BookingPage({ params }: PageProps<"/bookings/[book
             {match.canCancel ? (
               <details>
                 <summary>Cancel this booking</summary>
-                <p className="mb-2">This frees the slot for someone else and can&apos;t be undone.</p>
+                <p className="mb-2">This frees the slot for someone else and can&apos;t be undone.{match.depositUgx > 0 && ` Your ${formatUgx(match.depositUgx)} deposit isn't refunded.`}</p>
                 <ActionForm action={cancelOwnAction} submit="Yes, cancel it" tone="danger">{bookingField}</ActionForm>
               </details>
             ) : (
@@ -76,5 +79,38 @@ export default async function BookingPage({ params }: PageProps<"/bookings/[book
         </>
       )}
     </main>
+  );
+}
+
+function Payment({ match, phone }: { match: OwnMatch; phone: string }) {
+  const left = match.totalUgx - match.paidUgx;
+  const held = match.status === "HELD";
+  const canPay = Boolean(getProvider(getPool())) && left > 0 && match.endsAt > new Date() && (held || match.status === "CONFIRMED");
+  return (
+    <section className="card flex flex-col gap-3">
+      <h2 className="text-lg font-semibold">Payment</h2>
+      {match.lastPayment === "PENDING" && <PaymentWatcher bookingId={match.id} />}
+      {held && match.holdExpiresAt && <p>Your slot is held until {formatTime(match.holdExpiresAt)}.</p>}
+      {match.hasOpenPayment ? (
+        <p role="status">Checking your payment. If your phone asks, enter your Mobile Money PIN to approve it.</p>
+      ) : (
+        match.lastPayment === "FAILED" && canPay && <p className="text-danger">That payment didn&apos;t go through. You can try again.</p>
+      )}
+      <p>
+        Price {formatUgx(match.totalUgx)}, paid {formatUgx(match.paidUgx)}
+        {match.status === "CONFIRMED" && left > 0 && `, ${formatUgx(left)} left to pay at the turf`}
+      </p>
+      {match.refundDueUgx > 0 && <p>{formatUgx(match.refundDueUgx)} is owed back to you.</p>}
+      {match.refundPaidUgx > 0 && <p>{formatUgx(match.refundPaidUgx)} has been refunded to you.</p>}
+      {canPay && !match.hasOpenPayment && (
+        <details open={held}>
+          <summary>{held ? "Pay to confirm your booking" : "Pay the rest now"}</summary>
+          <ActionForm action={payAction} submit="Pay with Mobile Money">
+            <input type="hidden" name="bookingId" value={match.id} />
+            <PayFields phone={phone} totalUgx={left} depositUgx={held ? match.depositUgx : left} />
+          </ActionForm>
+        </details>
+      )}
+    </section>
   );
 }

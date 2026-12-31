@@ -8,7 +8,7 @@ export const SESSION_DAYS = 14;
 const MAX_FAILURES = 10;
 const FAILURE_WINDOW = "15 minutes";
 
-export type User = { id: string; fullName: string; isPlatformAdmin: boolean; mustChangePassword: boolean };
+export type User = { id: string; fullName: string; phone: string; isPlatformAdmin: boolean; mustChangePassword: boolean };
 export type TurfRole = "ADMIN" | "STAFF";
 export type TurfAccess = { id: string; name: string; role: TurfRole };
 
@@ -74,7 +74,7 @@ export async function signIn(pool: Pool, phone: string, password: string): Promi
 
 export async function findSessionUser(pool: Pool, token: string): Promise<User | null> {
   const { rows } = await pool.query<User>(
-    `SELECT u.id, u.full_name AS "fullName", u.is_platform_admin AS "isPlatformAdmin",
+    `SELECT u.id, u.full_name AS "fullName", u.phone_msisdn AS phone, u.is_platform_admin AS "isPlatformAdmin",
             u.must_change_password AS "mustChangePassword"
      FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = $1 AND s.expires_at > NOW() AND u.is_active`,

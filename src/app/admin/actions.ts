@@ -3,13 +3,33 @@
 import { notFound } from "next/navigation";
 import type { ActionState } from "@/components/action-form";
 import { createTurf, resetPassword } from "@/lib/admin/turfs";
+import { markRefundPaid, recordPayout } from "@/lib/payments/accounts";
 import { requireUser } from "@/lib/auth/session";
 import { getPool } from "@/lib/db";
-import { phone, text } from "@/lib/form";
+import { id, phone, text, wholeNumber } from "@/lib/form";
 import { runAction } from "@/lib/run-action";
 
 async function requirePlatformAdmin() {
-  if (!(await requireUser()).isPlatformAdmin) notFound();
+  const user = await requireUser();
+  if (!user.isPlatformAdmin) notFound();
+  return user;
+}
+
+export async function payoutAction(_: ActionState, form: FormData) {
+  const user = await requirePlatformAdmin();
+  return runAction(async () => {
+    const amount = wholeNumber(form, "amount", "the amount", 1, 999_999_999);
+    await recordPayout(getPool(), user.id, id(form, "turfId"), amount, text(form, "reference", "the transaction reference", 120));
+    return "Payout recorded.";
+  });
+}
+
+export async function refundPaidAction(_: ActionState, form: FormData) {
+  const user = await requirePlatformAdmin();
+  return runAction(async () => {
+    await markRefundPaid(getPool(), null, user.id, id(form, "refundId"), text(form, "reference", "the transaction reference", 120));
+    return "Marked as refunded.";
+  });
 }
 
 export async function createTurfAction(_: ActionState, form: FormData) {
