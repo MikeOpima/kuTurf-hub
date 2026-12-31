@@ -9,7 +9,7 @@ export default async function RegularsPage({ params }: PageProps<"/admin/[turfId
   return (
     <main className="flex flex-col gap-5">
       <div>
-        <h1 className="heading">Regular teams</h1>
+        <h1 className="heading text-2xl">Regular teams</h1>
         <p className="mt-1 text-muted">A team gets a stats page after {REGULAR_AFTER} matches with results. Enter results from the Bookings page.</p>
       </div>
       {teams.length === 0 ? (

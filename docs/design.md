@@ -14,3 +14,6 @@ thing to do next. The colours and classes are defined in `src/app/globals.css`.
   `.button-quiet` (black) or `.button-danger` (red) for the rest.
 - **Icons and top bar:** `src/components/icons.tsx` and `src/components/site-bar.tsx`.
 - **Width:** pages sit in a column. A page whose `<main>` has `data-wide` fills the screen.
+- **Home picture:** `src/app/(site)/hero.jpg`, from a photo by Jannes Glas on
+  [Unsplash](https://unsplash.com/photos/cuhQcfp3By4), free to use under the Unsplash License.
+  Flipped, toned to match the site, and the maker's name on the ball softened.

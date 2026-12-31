@@ -33,8 +33,8 @@ export default async function ResultPage({ params }: PageProps<"/admin/[turfId]/
     <main className="flex max-w-3xl flex-col gap-5">
       <div>
         <Link href={`/admin/${turf.id}?date=${date}`} className="link">Back to bookings</Link>
-        <h1 className="title mt-3">Match result</h1>
-        <p className="mt-2 text-muted">{match.pitchName}, {formatDay(date)}, {formatTime(match.startsAt)} to {formatTime(match.endsAt)}</p>
+        <h1 className="heading mt-3 text-2xl">Match result</h1>
+        <p className="mt-1 text-muted">{match.pitchName}, {formatDay(date)}, {formatTime(match.startsAt)} to {formatTime(match.endsAt)}</p>
       </div>
       {!match.hasStarted ? (
         <p className="card">You can enter the result once the match has started.</p>

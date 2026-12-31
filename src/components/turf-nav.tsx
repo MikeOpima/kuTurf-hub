@@ -19,7 +19,7 @@ export function TurfNav({ turfId, isAdmin }: { turfId: string; isAdmin: boolean 
       : []),
   ];
   return (
-    <nav aria-label="Turf" className="-mx-4 flex overflow-x-auto border-b border-line px-4">
+    <nav aria-label="Turf" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1">
       {links.map(({ href, label }) => {
         const current = href === base ? path === base : path.startsWith(href);
         return (
@@ -27,7 +27,7 @@ export function TurfNav({ turfId, isAdmin }: { turfId: string; isAdmin: boolean 
             key={href}
             href={href}
             aria-current={current ? "page" : undefined}
-            className="flex min-h-11 items-center border-b-2 border-transparent px-3 whitespace-nowrap first:pl-0 aria-[current]:border-turf aria-[current]:font-medium"
+            className="label flex min-h-11 items-center rounded-full px-4 whitespace-nowrap hover:bg-surface aria-[current]:bg-white aria-[current]:text-night"
           >
             {label}
           </Link>

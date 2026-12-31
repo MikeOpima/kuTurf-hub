@@ -21,17 +21,17 @@ export default async function TurfPage({ params, searchParams }: PageProps<"/t/[
   const after = addDays(date, 1);
 
   return (
-    <main className="flex flex-col gap-5">
+    <main className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{turf.name}</h1>
-        <p className="text-muted">{turf.location}</p>
+        <h1 className="title">{turf.name}</h1>
+        <p className="mt-2 text-lg text-muted">{turf.location}</p>
         <p className="flex gap-4">
           {turf.mapUrl && <a href={turf.mapUrl} className="link py-1">Directions</a>}
           {turf.contactPhone && <a href={`tel:+${turf.contactPhone}`} className="link py-1">Call +{turf.contactPhone}</a>}
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">{date === today && "Today, "}{formatDay(date)}</h2>
+        <h2 className="heading text-2xl">{date === today && "Today, "}{formatDay(date)}</h2>
         <div className="flex flex-wrap gap-2">
           {isBookableDate(before) && <Link href={`/t/${turf.slug}?date=${before}`} className="button button-quiet">Day before</Link>}
           {isBookableDate(after) && <Link href={`/t/${turf.slug}?date=${after}`} className="button button-quiet">Day after</Link>}
@@ -42,7 +42,7 @@ export default async function TurfPage({ params, searchParams }: PageProps<"/t/[
         const free = slots.filter((slot) => slot.pitchId === pitch.id && slot.startsAt > now);
         return (
           <section key={pitch.id} className="card">
-            <h3 className="mb-2 font-semibold">
+            <h3 className="mb-4 heading">
               {pitch.name} <span className="font-normal text-muted">{SIZE_LABELS[pitch.size]}{pitch.hasFloodlights && ", floodlights"}</span>
             </h3>
             {free.length === 0 ? (
@@ -51,7 +51,7 @@ export default async function TurfPage({ params, searchParams }: PageProps<"/t/[
               <ul className="grid gap-2 sm:grid-cols-2">
                 {free.map((slot) => (
                   <li key={slot.id}>
-                    <Link href={`/t/${turf.slug}/book?slot=${slot.id}&date=${date}`} prefetch={false} className="flex min-h-12 items-center justify-between gap-3 rounded-md border border-line px-3 py-2 hover:border-turf hover:bg-turf-tint">
+                    <Link href={`/t/${turf.slug}/book?slot=${slot.id}&date=${date}`} prefetch={false} className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-raised px-4 py-2.5 transition-colors hover:bg-turf hover:text-night [&:hover_.text-muted]:text-night">
                       <span className="font-medium tabular-nums">{formatTime(slot.startsAt)} to {formatTime(slot.endsAt)}</span>
                       <span className="text-right text-sm">
                         {formatUgx(slot.priceUgx)}

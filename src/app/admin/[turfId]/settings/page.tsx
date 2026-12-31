@@ -9,7 +9,7 @@ export default async function SettingsPage({ params }: PageProps<"/admin/[turfId
   const details = await getTurfDetails(getPool(), turf.id);
   return (
     <main className="card max-w-xl">
-      <h1 className="mb-3 text-lg font-semibold">Turf settings</h1>
+      <h1 className="mb-4 heading text-2xl">Turf settings</h1>
       <ActionForm action={updateTurfAction} submit="Save settings">
         <input type="hidden" name="turfId" value={turf.id} />
         <label className="field">Turf name<input name="name" defaultValue={details.name} maxLength={120} required /></label>

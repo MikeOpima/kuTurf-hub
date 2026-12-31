@@ -19,7 +19,7 @@ export default async function BookingsPage({ params, searchParams }: PageProps<"
   return (
     <main className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">
+        <h1 className="heading text-2xl">
           {date === today && "Today, "}
           {formatDay(date)}
         </h1>
@@ -27,7 +27,7 @@ export default async function BookingsPage({ params, searchParams }: PageProps<"
           <Link href={`/admin/${turf.id}?date=${addDays(date, -1)}`} className="button button-quiet">Day before</Link>
           <Link href={`/admin/${turf.id}?date=${addDays(date, 1)}`} className="button button-quiet">Day after</Link>
           <form className="flex gap-2">
-            <input key={date} type="date" name="date" aria-label="Go to date" defaultValue={date} className="min-h-11 rounded-md border border-line bg-white px-2" required />
+            <input key={date} type="date" name="date" aria-label="Go to date" defaultValue={date} className="input min-h-11! w-auto!" required />
             <button className="button button-quiet">Go</button>
           </form>
         </div>
@@ -53,7 +53,7 @@ export default async function BookingsPage({ params, searchParams }: PageProps<"
           ].sort((a, b) => a.at.getTime() - b.at.getTime());
           return (
             <section key={pitch.id} className="card">
-              <h2 className="font-semibold">
+              <h2 className="heading">
                 {pitch.name} <span className="font-normal text-muted">{SIZE_LABELS[pitch.size]}</span>
               </h2>
               <p className="mb-2 text-sm text-muted">
@@ -129,7 +129,7 @@ function BookingRow({ booking: b, turfId, isAdmin, date }: { booking: CalendarBo
     </>
   );
   return (
-    <li className={`-mx-4 px-4 py-3 ${blocked ? "bg-line" : "bg-turf-tint"}`}>
+    <li className={`-mx-5 px-5 py-3 ${blocked ? "bg-raised" : "bg-turf-tint"}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-medium tabular-nums">{times(b, date)}</p>
@@ -139,7 +139,7 @@ function BookingRow({ booking: b, turfId, isAdmin, date }: { booking: CalendarBo
             {!blocked && `, ${formatUgx(b.totalUgx)}, ${b.paidUgx >= b.totalUgx ? "paid" : b.paidUgx > 0 ? `${formatUgx(b.totalUgx - b.paidUgx)} left` : "not paid"}`}
             {b.checkedInAt && `, arrived ${formatTime(b.checkedInAt)}`}
           </p>
-          <p className="flex gap-4 text-sm">
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {b.phone && <a href={`tel:+${b.phone}`} className="link">+{b.phone}</a>}
             {b.type === "ONLINE" && <Link href={`/m/${b.shareToken}`} className="link">Teams and players</Link>}
             {!blocked && b.status === "CONFIRMED" && b.startsAt <= new Date() && (
