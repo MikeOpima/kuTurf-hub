@@ -57,10 +57,10 @@ payments from players who closed the page.
 
 1. In Netlify, import this repository from GitHub.
 2. Before deploying, add the environment variable `DEMO_PASSWORD`, at least 8 characters.
-3. Deploy, open `/demo` on the new site and press "Set up the demo".
+3. Deploy, then open the site. It adds sample turfs, and the sign-in page lists the accounts to try.
 
 Everyone with that password can use the sample accounts, including the KuTurf Hub admin, so never
-set `DEMO_PASSWORD` on a site with real bookings. Changing it later doesn't change accounts already made.
+set `DEMO_PASSWORD` on a site with real bookings. If you add or change it later, deploy again.
 
 ## Tests
 
