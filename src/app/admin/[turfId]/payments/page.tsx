@@ -31,7 +31,7 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
 
   return (
     <main className="flex flex-col gap-5">
-      <h1 className="text-lg font-semibold">Payments</h1>
+      <h1 className="heading text-2xl">Payments</h1>
       <form className="flex flex-wrap items-end gap-3">
         <label className="field">From<input key={from} type="date" name="from" defaultValue={from} required /></label>
         <label className="field">To<input key={to} type="date" name="to" defaultValue={to} required /></label>
@@ -39,7 +39,7 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
       </form>
 
       <section className="card">
-        <h2 className="mb-2 font-semibold">{totals.matches} {totals.matches === 1 ? "match" : "matches"} on these dates</h2>
+        <h2 className="mb-2 heading">{totals.matches} {totals.matches === 1 ? "match" : "matches"} on these dates</h2>
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {figures.map(([label, amount]) => (
             <div key={label} className="flex justify-between gap-3">
@@ -51,7 +51,7 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
       </section>
 
       <section className="card">
-        <h2 className="mb-2 font-semibold">Held by KuTurf Hub for you</h2>
+        <h2 className="mb-2 heading">Held by KuTurf Hub for you</h2>
         <p>{formatUgx(owed.nowUgx)} ready to be paid to you, from finished or cancelled bookings</p>
         <p className="text-muted">{formatUgx(owed.upcomingUgx)} for matches still to be played</p>
         {payouts.length > 0 && (
@@ -66,7 +66,7 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
 
       {refunds.length > 0 && (
         <section className="card">
-          <h2 className="mb-2 font-semibold">Cash to give back</h2>
+          <h2 className="mb-2 heading">Cash to give back</h2>
           <ul className="divide-y divide-line">
             {refunds.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -82,7 +82,7 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
       )}
 
       <section className="card">
-        <h2 className="mb-2 font-semibold">Payments made on these dates</h2>
+        <h2 className="mb-2 heading">Payments made on these dates</h2>
         {payments.length === 0 && <p>No payments on these dates.</p>}
         <ul className="divide-y divide-line">
           {payments.map((p) => (

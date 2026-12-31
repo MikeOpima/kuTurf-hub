@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
+import { EntryPanel } from "@/components/entry-panel";
 import { DEMO_ACCOUNTS, demoPassword, isDemoUnfinished } from "@/lib/demo";
 import { safePath } from "@/lib/form";
 import { signInAction } from "./actions";
@@ -10,16 +11,15 @@ export const metadata: Metadata = { title: "Sign in | KuTurf Hub" };
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-12">
+    <EntryPanel>
       <div>
-        <Link href="/" className="font-semibold text-turf">KuTurf Hub</Link>
-        <h1 className="text-2xl font-semibold">Sign in</h1>
+        <h1 className="title">Sign in</h1>
       </div>
       <Suspense>
         <SignInForm searchParams={searchParams} />
       </Suspense>
       <p className="text-sm text-muted">Forgotten your password? Ask KuTurf Hub for a temporary one.</p>
-    </main>
+    </EntryPanel>
   );
 }
 
@@ -30,7 +30,7 @@ async function SignInForm({ searchParams }: Pick<PageProps<"/sign-in">, "searchP
   return (
     <>
       {isDemoUnfinished() && (
-        <p className="card">
+        <p className="rounded-xl bg-raised p-4">
           <strong>This demo isn&apos;t finished.</strong> In Netlify, add an environment variable called
           DEMO_PASSWORD with at least 8 characters, then deploy again.
         </p>
@@ -64,7 +64,7 @@ function DemoAccounts({ chosen, next }: { chosen?: string; next: string | null }
           key={account.phone}
           href={`/sign-in?as=${account.phone}${next ? `&next=${encodeURIComponent(next)}` : ""}`}
           aria-current={account.phone === chosen || undefined}
-          className="card block hover:border-turf aria-[current]:border-turf aria-[current]:bg-turf-tint"
+          className="block rounded-xl bg-raised px-4 py-3 transition-colors hover:bg-turf-tint aria-[current]:bg-turf-tint aria-[current]:outline-2 aria-[current]:outline-turf"
         >
           <span className="block font-medium">{account.name}</span>
           <span className="text-sm text-muted">{account.does}</span>

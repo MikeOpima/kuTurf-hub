@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, type ReactNode } from "react";
+import { Arrow } from "./icons";
 
 export type ActionState = {
   error?: string;
@@ -52,6 +53,7 @@ export function ActionForm({ action, submit, tone = "main", clearOnSuccess, clas
       {children}
       <button type="submit" disabled={busy} className={`button ${TONES[tone]}`}>
         {busy ? "Please wait…" : submit}
+        {tone === "main" && !busy && <Arrow />}
       </button>
       <p role="status" className={`text-sm empty:hidden ${state.error ? "text-danger" : "text-turf"}`}>
         {state.error ?? state.message}

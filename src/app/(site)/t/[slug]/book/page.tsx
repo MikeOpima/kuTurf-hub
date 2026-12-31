@@ -26,7 +26,7 @@ export default async function BookPage({ params, searchParams }: PageProps<"/t/[
     if (!(error instanceof UserError)) throw error;
     return (
       <main className="flex flex-col gap-3">
-        <h1 className="text-xl font-semibold">{error.message}</h1>
+        <h1 className="title">{error.message}</h1>
         <p><Link href={`/t/${turf.slug}`} className="link">See free times at {turf.name}</Link></p>
       </main>
     );
@@ -34,10 +34,10 @@ export default async function BookPage({ params, searchParams }: PageProps<"/t/[
   const provider = getProvider(getPool());
   const deposit = provider ? depositFor(slot.priceUgx, slot.depositPercent) : 0;
   return (
-    <main className="card mx-auto flex w-full max-w-md flex-col gap-4">
+    <main className="card mx-auto flex w-full max-w-md flex-col gap-5 sm:p-8">
       <div>
-        <h1 className="text-xl font-semibold">Book {slot.pitchName}</h1>
-        <p>{turf.name}, {turf.location}</p>
+        <h1 className="title">Book {slot.pitchName}</h1>
+        <p className="mt-3">{turf.name}, {turf.location}</p>
         <p className="font-medium">{formatDay(kampalaDate(slot.startsAt))}, {formatTime(slot.startsAt)} to {formatTime(slot.endsAt)}</p>
         <p>{formatUgx(slot.priceUgx)}{deposit === 0 && ", paid at the turf"}</p>
       </div>

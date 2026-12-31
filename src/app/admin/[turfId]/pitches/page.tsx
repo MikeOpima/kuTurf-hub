@@ -12,12 +12,12 @@ export default async function PitchesPage({ params }: PageProps<"/admin/[turfId]
   return (
     <main className="grid items-start gap-5 md:grid-cols-2">
       <section>
-        <h1 className="mb-3 text-lg font-semibold">Pitches</h1>
+        <h1 className="mb-4 heading text-2xl">Pitches</h1>
         {pitches.length === 0 && <p>Add your first pitch, then set its time slots and prices.</p>}
         <ul className="flex flex-col gap-3">
           {pitches.map((pitch) => (
             <li key={pitch.id}>
-              <Link href={`/admin/${turf.id}/pitches/${pitch.id}`} className="card block hover:border-turf">
+              <Link href={`/admin/${turf.id}/pitches/${pitch.id}`} className="card block">
                 <span className="block font-medium">{pitch.name}</span>
                 <span className="text-sm text-muted">
                   {SIZE_LABELS[pitch.size]}, usually {formatUgx(pitch.defaultPriceUgx)}
@@ -29,7 +29,7 @@ export default async function PitchesPage({ params }: PageProps<"/admin/[turfId]
         </ul>
       </section>
       <section className="card">
-        <h2 className="mb-3 text-lg font-semibold">Add a pitch</h2>
+        <h2 className="mb-3 heading">Add a pitch</h2>
         <PitchForm turfId={turf.id} />
       </section>
     </main>

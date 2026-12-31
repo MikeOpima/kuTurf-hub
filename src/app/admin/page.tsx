@@ -16,14 +16,14 @@ export default async function TurfsPage() {
   if (!turfs.length && !user.isPlatformAdmin) redirect("/bookings");
   return (
     <main className="flex flex-col gap-5">
-      <h1 className="text-2xl font-semibold">{user.isPlatformAdmin ? "All turfs" : "Your turfs"}</h1>
+      <h1 className="title">{user.isPlatformAdmin ? "All turfs" : "Your turfs"}</h1>
       {turfs.length === 0 ? (
         <p>No turfs yet. Add the first one below.</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {turfs.map((turf) => (
             <li key={turf.id}>
-              <Link href={`/admin/${turf.id}`} className="card block hover:border-turf">
+              <Link href={`/admin/${turf.id}`} className="card block">
                 <span className="block font-medium">{turf.name}</span>
                 <span className="text-sm text-muted">{turf.location}</span>
               </Link>
@@ -35,7 +35,7 @@ export default async function TurfsPage() {
       {user.isPlatformAdmin && (
         <div className="grid items-start gap-4 md:grid-cols-2">
           <section className="card">
-            <h2 className="mb-3 text-lg font-semibold">Add a turf</h2>
+            <h2 className="mb-3 heading">Add a turf</h2>
             <ActionForm action={createTurfAction} submit="Add turf" clearOnSuccess>
               <label className="field">Turf name<input name="name" maxLength={120} required /></label>
               <label className="field">Location<input name="location" maxLength={150} required /></label>
@@ -48,7 +48,7 @@ export default async function TurfsPage() {
             </ActionForm>
           </section>
           <section className="card">
-            <h2 className="mb-3 text-lg font-semibold">Reset someone&apos;s password</h2>
+            <h2 className="mb-3 heading">Reset someone&apos;s password</h2>
             <ActionForm action={resetPasswordAction} submit="Reset password" tone="quiet" clearOnSuccess>
               <label className="field">Their phone number<input name="phone" type="tel" placeholder="0772 123456" required /></label>
               <label className="field">
