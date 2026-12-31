@@ -10,7 +10,7 @@ export default async function TeamPage({ params }: PageProps<"/admin/[turfId]/te
   return (
     <main className="grid items-start gap-5 md:grid-cols-2">
       <section>
-        <h1 className="mb-3 text-lg font-semibold">Team</h1>
+        <h1 className="mb-4 heading text-2xl">Team</h1>
         <ul className="flex flex-col gap-3">
           {members.map((member) => (
             <li key={member.userId} className="card">
@@ -28,7 +28,7 @@ export default async function TeamPage({ params }: PageProps<"/admin/[turfId]/te
         </ul>
       </section>
       <section className="card">
-        <h2 className="mb-3 text-lg font-semibold">Add someone</h2>
+        <h2 className="mb-3 heading">Add someone</h2>
         <ActionForm action={addMemberAction} submit="Add to team" clearOnSuccess>
           <input type="hidden" name="turfId" value={turf.id} />
           <label className="field">Full name<input name="fullName" maxLength={120} required /></label>

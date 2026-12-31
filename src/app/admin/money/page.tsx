@@ -16,11 +16,11 @@ export default async function MoneyPage() {
   return (
     <main className="flex flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-semibold">Money owed</h1>
+        <h1 className="title">Money owed</h1>
         <p className="text-muted">Send the money yourself first, then record it here. This page doesn&apos;t move any money.</p>
       </div>
       <section>
-        <h2 className="mb-3 text-lg font-semibold">To turfs</h2>
+        <h2 className="mb-3 heading">To turfs</h2>
         <ul className="grid items-start gap-3 md:grid-cols-2">
           {owed.map((turf) => (
             <li key={turf.turfId} className="card">
@@ -42,7 +42,7 @@ export default async function MoneyPage() {
         </ul>
       </section>
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Refunds to players</h2>
+        <h2 className="mb-3 heading">Refunds to players</h2>
         {refunds.length === 0 && <p>No refunds are due.</p>}
         <ul className="grid items-start gap-3 md:grid-cols-2">
           {refunds.map((refund) => (

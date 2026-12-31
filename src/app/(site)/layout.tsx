@@ -25,7 +25,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <Account />
         </Suspense>
-        <Link href="/#turfs" className="button">Book <span className="max-sm:hidden">a pitch</span><Arrow /></Link>
+        <Link href="/#turfs" className="button"><span>Book<span className="max-sm:hidden"> a pitch</span></span><Arrow /></Link>
       </SiteBar>
       <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 has-[[data-wide]]:max-w-none has-[[data-wide]]:p-0 sm:py-12">{children}</div>
       <footer className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 px-4 py-6 text-sm text-muted sm:px-8">

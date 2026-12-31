@@ -1,11 +1,15 @@
 import Link from "next/link";
+import { EntryPanel } from "@/components/entry-panel";
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-3 px-6 py-16">
-      <h1 className="text-2xl font-semibold">Page not found</h1>
+    <EntryPanel>
+      <h1 className="title">Page not found</h1>
       <p>It doesn&apos;t exist, or your account can&apos;t open it.</p>
-      <p><Link href="/admin" className="link">Go to your turfs</Link></p>
-    </main>
+      <p className="flex flex-wrap gap-2">
+        <Link href="/" className="button">Find a pitch</Link>
+        <Link href="/admin" className="button button-quiet">Go to your turfs</Link>
+      </p>
+    </EntryPanel>
   );
 }

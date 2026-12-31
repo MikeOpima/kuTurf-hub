@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
+import { EntryPanel } from "@/components/entry-panel";
 import { safePath } from "@/lib/form";
 import { signInAction } from "./actions";
 
@@ -9,16 +10,15 @@ export const metadata: Metadata = { title: "Sign in | KuTurf Hub" };
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-12">
+    <EntryPanel>
       <div>
-        <Link href="/" className="font-semibold text-turf">KuTurf Hub</Link>
-        <h1 className="text-2xl font-semibold">Sign in</h1>
+        <h1 className="title">Sign in</h1>
       </div>
       <Suspense>
         <SignInForm searchParams={searchParams} />
       </Suspense>
       <p className="text-sm text-muted">Forgotten your password? Ask KuTurf Hub for a temporary one.</p>
-    </main>
+    </EntryPanel>
   );
 }
 

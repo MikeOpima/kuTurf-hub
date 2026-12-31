@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { EntryPanel } from "@/components/entry-panel";
 import { requireUser } from "@/lib/auth/session";
 import { getPool } from "@/lib/db";
 import { getProvider } from "@/lib/payments/provider";
@@ -31,12 +32,12 @@ export default async function TestPaymentPage({ params }: PageProps<"/pay/test/[
   const payment = await getTestPayment(reference, (await requireUser()).id);
   if (!payment) notFound();
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 px-4 py-12">
-      <p className="rounded-md bg-ink px-3 py-2 text-white">Test payment. No real money moves.</p>
-      <h1 className="text-2xl font-semibold">Pay {formatUgx(payment.amountUgx)}?</h1>
+    <EntryPanel>
+      <p className="label rounded-xl bg-night px-4 py-3">Test payment. No real money moves.</p>
+      <h1 className="title">Pay {formatUgx(payment.amountUgx)}?</h1>
       <p>With a real payment company, this is where the player approves with their Mobile Money PIN.</p>
       <form action={answer.bind(null, reference, "SUCCESSFUL")}><button className="button w-full">Approve</button></form>
       <form action={answer.bind(null, reference, "FAILED")}><button className="button button-quiet w-full">Decline</button></form>
-    </main>
+    </EntryPanel>
   );
 }

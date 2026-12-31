@@ -27,10 +27,10 @@ export default async function PitchPage({ params }: PageProps<"/admin/[turfId]/p
 
   return (
     <main className="flex flex-col gap-5">
-      <h1 className="text-lg font-semibold">{pitch.name}</h1>
+      <h1 className="heading text-2xl">{pitch.name}</h1>
       <div className="grid items-start gap-5 md:grid-cols-2">
         <section className="card">
-          <h2 className="mb-3 text-lg font-semibold">Add time slots</h2>
+          <h2 className="mb-3 heading">Add time slots</h2>
           <ActionForm action={addSlotsAction} submit="Add slots">
             {ids}
             <fieldset>
@@ -54,13 +54,13 @@ export default async function PitchPage({ params }: PageProps<"/admin/[turfId]/p
           </ActionForm>
         </section>
         <section className="card">
-          <h2 className="mb-3 text-lg font-semibold">Pitch details</h2>
+          <h2 className="mb-3 heading">Pitch details</h2>
           <PitchForm turfId={turf.id} pitch={pitch} />
         </section>
       </div>
 
       <section className="card">
-        <h2 className="text-lg font-semibold">Weekly timetable</h2>
+        <h2 className="heading">Weekly timetable</h2>
         <p className="text-sm text-muted">Changes apply to new bookings. Bookings already made keep their time and price.</p>
         {WEEK_FROM_MONDAY.map((day) => {
           const today = slots.filter((slot) => slot.day === day);

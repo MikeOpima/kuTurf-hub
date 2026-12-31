@@ -33,7 +33,7 @@ export default async function BookingPage({ params }: PageProps<"/bookings/[book
       {active && qr && (
         <>
           <section className="card flex flex-col items-center gap-3 text-center">
-            <h2 className="text-lg font-semibold">Share with your team</h2>
+            <h2 className="heading">Share with your team</h2>
             <p>Teammates scan this to see the match, teams and players. They don&apos;t need an account.</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- generated here, nothing to optimise */}
             <img src={qr} alt="QR code that opens this match's page" width={240} height={240} />
@@ -50,7 +50,7 @@ export default async function BookingPage({ params }: PageProps<"/bookings/[book
           </section>
 
           <section className="card">
-            <h2 className="mb-3 text-lg font-semibold">Teams and players</h2>
+            <h2 className="mb-3 heading">Teams and players</h2>
             <ActionForm action={saveTeamsAction} submit="Save teams">
               {bookingField}
               <div className="grid gap-4 sm:grid-cols-2">
@@ -88,7 +88,7 @@ function Payment({ match, phone }: { match: OwnMatch; phone: string }) {
   const canPay = Boolean(getProvider(getPool())) && left > 0 && match.endsAt > new Date() && (held || match.status === "CONFIRMED");
   return (
     <section className="card flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Payment</h2>
+      <h2 className="heading">Payment</h2>
       {match.lastPayment === "PENDING" && <PaymentWatcher bookingId={match.id} />}
       {held && match.holdExpiresAt && <p>Your slot is held until {formatTime(match.holdExpiresAt)}.</p>}
       {match.hasOpenPayment ? (
