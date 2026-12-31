@@ -139,7 +139,10 @@ function BookingRow({ booking: b, turfId, isAdmin, date }: { booking: CalendarBo
             {!blocked && `, ${formatUgx(b.totalUgx)}`}
             {b.checkedInAt && `, arrived ${formatTime(b.checkedInAt)}`}
           </p>
-          {b.phone && <a href={`tel:+${b.phone}`} className="link text-sm">+{b.phone}</a>}
+          <p className="flex gap-4 text-sm">
+            {b.phone && <a href={`tel:+${b.phone}`} className="link">+{b.phone}</a>}
+            {b.type === "ONLINE" && <Link href={`/m/${b.shareToken}`} className="link">Teams and players</Link>}
+          </p>
         </div>
         {!blocked && b.status === "CONFIRMED" && (
           <ActionForm key={b.checkedInAt ? "in" : "out"} action={checkInAction} submit={b.checkedInAt ? "Undo check-in" : "Check in"} tone="quiet">

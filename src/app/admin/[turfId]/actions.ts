@@ -126,14 +126,14 @@ export async function clearDayAction(_: ActionState, form: FormData) {
 export async function addMemberAction(_: ActionState, form: FormData) {
   const { turf } = await requireTurf(form.get("turfId"), "ADMIN");
   return runAction(async () => {
-    const account = await addMember(getPool(), turf.id, {
+    const { existingAccount } = await addMember(getPool(), turf.id, {
       fullName: text(form, "fullName", "their name", 120),
       phone: phone(form, "phone"),
       temporaryPassword: String(form.get("temporaryPassword") ?? ""),
       role: oneOf(form, "role", "a role", ["ADMIN", "STAFF"]),
     });
-    return account === "existing"
-      ? "Added. They already had an account, so they keep their own name and password."
+    return existingAccount
+      ? `Added. That phone number already had an account, named ${existingAccount}, and keeps its own password. If that isn't the right person, remove them now.`
       : "Added. Give them their phone number and temporary password to sign in.";
   });
 }

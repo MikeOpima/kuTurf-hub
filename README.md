@@ -30,6 +30,12 @@ DATABASE_URL=postgres://kuturf:kuturf@localhost:5432/kuturf npm run create-platf
 | KuTurf Hub admin | Every turf, plus adding turfs and resetting passwords |
 | Turf admin | Everything in their own turf: bookings, pitches, prices, team, settings |
 | Turf staff | Their own turf's bookings: walk-ins, check-ins, maintenance blocks |
+| Player | Their own bookings: book, add teams and players, share, cancel |
+| Anyone with a match link | That match's time, place, teams and players |
+
+Until Mobile Money is connected, online bookings are confirmed straight away and paid at
+the turf, and each player can have three upcoming bookings. On a live site, set `APP_URL`
+to its public address so QR codes point to the right place.
 
 ## Tests
 

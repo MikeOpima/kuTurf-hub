@@ -37,6 +37,7 @@ function hold(startHour: number, hours = 1, pitch = pitchId) {
   const startsAt = new Date(Date.UTC(2030, 0, 5, startHour));
   return reserve(pool, {
     type: "ONLINE",
+    hold: true,
     pitchId: pitch,
     bookedBy: userId,
     createdBy: userId,
