@@ -1,5 +1,3 @@
--- Up Migration
-
 -- Lets one exclusion constraint combine pitch equality with time overlap.
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
@@ -140,8 +138,3 @@ CREATE TABLE payments (
     UNIQUE (provider, provider_transaction_id)
 );
 CREATE INDEX payments_booking_idx ON payments (booking_id);
-
--- Down Migration
-
-DROP TABLE payments, booking_players, booking_teams, bookings, time_slots,
-           pitches, turf_members, turfs, users;

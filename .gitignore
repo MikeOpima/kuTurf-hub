@@ -23,6 +23,7 @@ next-env.d.ts
 
 # Hosting
 .vercel
+.netlify
 
 # Editors and operating systems
 .vscode/*

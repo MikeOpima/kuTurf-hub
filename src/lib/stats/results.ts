@@ -1,4 +1,4 @@
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { inTransaction } from "../db";
 import { UserError } from "../errors";
 
@@ -64,7 +64,7 @@ function checkResult({ home, away, events }: Result, minutes: number): void {
     for (const kind of EVENT_KINDS) {
       const listed = events.filter((event) => event.side === name && event.kind === kind).length;
       const total = side[TOTAL_FOR[kind]];
-      if (listed > total) throw new UserError(`You listed ${listed} ${EVENT_NAMES[kind]} for ${side.team}, but its total is ${total}.`);
+      if (listed > total) throw new UserError(`${side.team} has more ${EVENT_NAMES[kind]} listed (${listed}) than its total (${total}).`);
     }
   }
 }
@@ -75,41 +75,44 @@ function checkResult({ home, away, events }: Result, minutes: number): void {
  * Who may do this is up to the caller, which has already checked access to the turf.
  */
 export async function saveResult(pool: Pool, turfId: string, userId: string, bookingId: string, result: Result): Promise<void> {
-  await inTransaction(pool, async (client) => {
-    const { rows } = await client.query<{ hasStarted: boolean; minutes: number }>(
-      `SELECT b.starts_at <= NOW() AS "hasStarted", (EXTRACT(EPOCH FROM b.ends_at - b.starts_at) / 60)::int AS minutes
-       FROM bookings b JOIN pitches p ON p.id = b.pitch_id
-       WHERE b.id = $1 AND p.turf_id = $2 AND b.status = 'CONFIRMED' AND b.booking_type <> 'MAINTENANCE'
-       FOR UPDATE OF b`,
-      [bookingId, turfId],
-    );
-    if (!rows[0]) throw new UserError("There is no match to record here. It may have been cancelled.");
-    if (!rows[0].hasStarted) throw new UserError("You can enter the result once the match has started.");
-    checkResult(result, rows[0].minutes);
+  await inTransaction(pool, (client) => writeResult(client, turfId, userId, bookingId, result));
+}
 
-    const sides = [{ side: "HOME", ...result.home }, { side: "AWAY", ...result.away }];
-    // Always in name order, so two results saved together can't deadlock.
-    const ids = new Map<string, string>();
-    for (const name of sides.map((side) => side.team).sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1))) {
-      const team = await client.query<{ id: string }>(
-        `INSERT INTO teams (turf_id, name) VALUES ($1, $2)
-         ON CONFLICT (turf_id, LOWER(name)) DO UPDATE SET name = teams.name RETURNING id`,
-        [turfId, name],
-      );
-      ids.set(name, team.rows[0].id);
-    }
-    await client.query("DELETE FROM match_results WHERE booking_id = $1", [bookingId]);
-    await client.query("INSERT INTO match_results (booking_id, recorded_by) VALUES ($1, $2)", [bookingId, userId]);
-    for (const side of sides) {
-      await client.query(
-        `INSERT INTO match_sides (booking_id, side, team_id, ${STATS.join(", ")}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-        [bookingId, side.side, ids.get(side.team), ...STATS.map((stat) => side[stat])],
-      );
-    }
-    for (const { side, kind, minute, player } of result.events) {
-      await client.query("INSERT INTO match_events (booking_id, side, kind, minute, player) VALUES ($1, $2, $3, $4, $5)", [bookingId, side, kind, minute, player]);
-    }
-  });
+/** saveResult, for a caller with its own transaction. */
+export async function writeResult(client: PoolClient, turfId: string, userId: string, bookingId: string, result: Result): Promise<void> {
+  const { rows } = await client.query<{ hasStarted: boolean; minutes: number }>(
+    `SELECT b.starts_at <= NOW() AS "hasStarted", (EXTRACT(EPOCH FROM b.ends_at - b.starts_at) / 60)::int AS minutes
+     FROM bookings b JOIN pitches p ON p.id = b.pitch_id
+     WHERE b.id = $1 AND p.turf_id = $2 AND b.status = 'CONFIRMED' AND b.booking_type <> 'MAINTENANCE'
+     FOR UPDATE OF b`,
+    [bookingId, turfId],
+  );
+  if (!rows[0]) throw new UserError("There is no match to record here. It may have been cancelled.");
+  if (!rows[0].hasStarted) throw new UserError("You can enter the result once the match has started.");
+  checkResult(result, rows[0].minutes);
+
+  const sides = [{ side: "HOME", ...result.home }, { side: "AWAY", ...result.away }];
+  // Always in name order, so two results saved together can't deadlock.
+  const ids = new Map<string, string>();
+  for (const name of sides.map((side) => side.team).sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1))) {
+    const team = await client.query<{ id: string }>(
+      `INSERT INTO teams (turf_id, name) VALUES ($1, $2)
+       ON CONFLICT (turf_id, LOWER(name)) DO UPDATE SET name = teams.name RETURNING id`,
+      [turfId, name],
+    );
+    ids.set(name, team.rows[0].id);
+  }
+  await client.query("DELETE FROM match_results WHERE booking_id = $1", [bookingId]);
+  await client.query("INSERT INTO match_results (booking_id, recorded_by) VALUES ($1, $2)", [bookingId, userId]);
+  for (const side of sides) {
+    await client.query(
+      `INSERT INTO match_sides (booking_id, side, team_id, ${STATS.join(", ")}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [bookingId, side.side, ids.get(side.team), ...STATS.map((stat) => side[stat])],
+    );
+  }
+  for (const { side, kind, minute, player } of result.events) {
+    await client.query("INSERT INTO match_events (booking_id, side, kind, minute, player) VALUES ($1, $2, $3, $4, $5)", [bookingId, side, kind, minute, player]);
+  }
 }
 
 export async function deleteResult(pool: Pool, turfId: string, bookingId: string): Promise<void> {

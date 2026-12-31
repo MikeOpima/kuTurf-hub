@@ -1,4 +1,5 @@
 import type { Pool } from "pg";
+import { demoPassword } from "../demo";
 
 export const NETWORKS = ["MTN_MOMO", "AIRTEL_MONEY"] as const;
 export type Network = (typeof NETWORKS)[number];
@@ -39,7 +40,7 @@ export function simulator(pool: Pool): PaymentProvider {
 
 /** Null means online payment is off, and players pay at the turf. */
 export function getProvider(pool: Pool): PaymentProvider | null {
-  const name = process.env.PAYMENT_PROVIDER;
+  const name = process.env.PAYMENT_PROVIDER || (demoPassword() ? "simulator" : null);
   if (!name) return null;
   if (name === "simulator") return simulator(pool);
   throw new Error(`Unknown PAYMENT_PROVIDER "${name}"`);

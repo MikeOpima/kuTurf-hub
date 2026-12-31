@@ -83,7 +83,7 @@ test("refuses results for another turf, a match still to come, and totals that d
   await expect(saveResult(pool, otherTurf, staff, id, good)).rejects.toThrow("no match to record");
   await expect(saveResult(pool, turf, staff, await match(-5), good)).rejects.toThrow("once the match has started");
   await expect(saveResult(pool, turf, staff, id, result(["Same", 1], ["same", 0]))).rejects.toThrow("different name");
-  await expect(saveResult(pool, turf, staff, id, { ...good, events: [goal(1), goal(2)] })).rejects.toThrow("its total is 1");
+  await expect(saveResult(pool, turf, staff, id, { ...good, events: [goal(1), goal(2)] })).rejects.toThrow("than its total (1)");
   await expect(saveResult(pool, turf, staff, id, { ...good, events: [goal(61)] })).rejects.toThrow("60 minutes long");
   await expect(saveResult(pool, turf, staff, id, { ...good, events: [goal(null)] })).rejects.toThrow("a minute, a player");
   expect(await listTeams(pool, turf)).toEqual([]);
