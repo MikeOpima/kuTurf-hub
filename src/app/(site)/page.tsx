@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Arrow } from "@/components/icons";
 import { getPool } from "@/lib/db";
+import { prepareDemo } from "@/lib/demo";
 import { listPublicTurfs } from "@/lib/player/bookings";
 import hero from "./hero.jpg";
 
@@ -60,7 +61,11 @@ export default function Home() {
 
 async function Turfs() {
   await connection();
-  const turfs = await listPublicTurfs(getPool());
+  let turfs = await listPublicTurfs(getPool());
+  if (!turfs.length) {
+    await prepareDemo(getPool());
+    turfs = await listPublicTurfs(getPool());
+  }
   if (!turfs.length) return <p>No turfs are taking bookings yet. Check back soon.</p>;
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

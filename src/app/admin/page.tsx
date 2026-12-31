@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { listTurfs } from "@/lib/auth/accounts";
 import { requireUser } from "@/lib/auth/session";
@@ -11,11 +12,13 @@ export const metadata: Metadata = { title: "Your turfs | KuTurf Hub" };
 export default async function TurfsPage() {
   const user = await requireUser();
   const turfs = await listTurfs(getPool(), user);
+  // Players have nothing to manage, so they belong on their bookings.
+  if (!turfs.length && !user.isPlatformAdmin) redirect("/bookings");
   return (
     <main className="flex flex-col gap-5">
       <h1 className="title">{user.isPlatformAdmin ? "All turfs" : "Your turfs"}</h1>
       {turfs.length === 0 ? (
-        <p>{user.isPlatformAdmin ? "No turfs yet. Add the first one below." : "You aren't on any turf's team yet. Ask the turf's admin to add you."}</p>
+        <p>No turfs yet. Add the first one below.</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {turfs.map((turf) => (
