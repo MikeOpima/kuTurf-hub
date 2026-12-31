@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { listFreeSlots } from "@/lib/admin/calendar";
 import { getStartPage, signIn, signUp } from "@/lib/auth/accounts";
 import { demoPassword, prepareDemo } from "@/lib/demo";
+import { getTeamStats, listTeams } from "@/lib/stats/teams";
 import { addDays, kampalaDate } from "@/lib/time";
 import { freshDatabase } from "./helpers/database";
 
@@ -42,4 +43,15 @@ test("follows a changed password", async () => {
   await expect(signIn(pool, HUB_ADMIN, "demo-password")).rejects.toThrow("don't match");
   await signIn(pool, HUB_ADMIN, "another-password");
   expect((await pool.query("SELECT 1 FROM turfs")).rowCount).toBe(2);
+});
+
+test("has a regular team with stats, added to a demo from before results existed", async () => {
+  await pool.query("DELETE FROM payments; DELETE FROM bookings; DELETE FROM teams");
+  vi.stubEnv("DEMO_PASSWORD", "another-password");
+  await prepareDemo(pool);
+  await prepareDemo(pool);
+  const [team] = await listTeams(pool, (await pool.query("SELECT id FROM turfs ORDER BY id")).rows[0].id);
+  expect(team).toMatchObject({ name: "Nile Rovers", played: 6 });
+  expect((await getTeamStats(pool, team.token))!.scorers[0]).toEqual({ player: "Okello", goals: 5 });
+  expect((await pool.query("SELECT 1 FROM bookings")).rowCount).toBe(7);
 });

@@ -139,9 +139,12 @@ function BookingRow({ booking: b, turfId, isAdmin, date }: { booking: CalendarBo
             {!blocked && `, ${formatUgx(b.totalUgx)}, ${b.paidUgx >= b.totalUgx ? "paid" : b.paidUgx > 0 ? `${formatUgx(b.totalUgx - b.paidUgx)} left` : "not paid"}`}
             {b.checkedInAt && `, arrived ${formatTime(b.checkedInAt)}`}
           </p>
-          <p className="flex gap-4 text-sm">
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {b.phone && <a href={`tel:+${b.phone}`} className="link">+{b.phone}</a>}
             {b.type === "ONLINE" && <Link href={`/m/${b.shareToken}`} className="link">Teams and players</Link>}
+            {!blocked && b.status === "CONFIRMED" && b.startsAt <= new Date() && (
+              <Link href={`/admin/${turfId}/results/${b.id}`} className="link">{b.score ? `Result ${b.score}` : "Enter result"}</Link>
+            )}
           </p>
         </div>
         {!blocked && b.status === "CONFIRMED" && (
