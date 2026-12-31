@@ -51,6 +51,17 @@ the records at `/admin/money` but never sends money. A scheduler should call
 `POST /api/payments/check` every minute with `Authorization: Bearer <CRON_SECRET>`, to pick up
 payments from players who closed the page.
 
+## Demo on Netlify
+
+`netlify.toml` holds the settings. Netlify creates the database and runs the migrations itself.
+
+1. In Netlify, import this repository from GitHub.
+2. Before deploying, add the environment variable `DEMO_PASSWORD`, at least 8 characters.
+3. Deploy, open `/demo` on the new site and press "Set up the demo".
+
+Everyone with that password can use the sample accounts, including the KuTurf Hub admin, so never
+set `DEMO_PASSWORD` on a site with real bookings. Changing it later doesn't change accounts already made.
+
 ## Tests
 
 The tests wipe the database they use, so they only accept one whose name ends in `_test`.
@@ -71,6 +82,7 @@ One branch per feature, with closely related features grouped, each merged into 
 | `feature/foundations` | Project setup, database design, double-booking protection |
 | `feature/turf-admin` | Sign-in, turf admins and staff, pitches, time slots and prices, walk-ins, maintenance |
 | `feature/player-booking` | Availability calendar, booking, teams and players, shared match page and QR code |
+| `feature/netlify-demo` | The demo site: Netlify settings, sample turfs and accounts |
 | `feature/payments` | Mobile Money deposits, balances, refunds owed, the admin's payments view, payouts to turfs |
 
 ## Database

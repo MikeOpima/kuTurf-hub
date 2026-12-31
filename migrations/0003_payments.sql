@@ -1,5 +1,3 @@
--- Up Migration
-
 -- Refunds get their own table, because part of a payment can be owed back.
 ALTER TABLE payments DROP CONSTRAINT payments_status_check;
 ALTER TABLE payments ADD CONSTRAINT payments_status_check
@@ -40,11 +38,3 @@ CREATE TABLE simulated_payments (
     amount_ugx   INTEGER NOT NULL,
     status       VARCHAR(10) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'SUCCESSFUL', 'FAILED'))
 );
-
--- Down Migration
-
-DROP TABLE simulated_payments, payouts, refunds;
-DROP INDEX payments_pending_idx;
-ALTER TABLE payments DROP CONSTRAINT payments_status_check;
-ALTER TABLE payments ADD CONSTRAINT payments_status_check
-    CHECK (status IN ('PENDING', 'SUCCESSFUL', 'FAILED', 'REFUND_DUE', 'REFUNDED'));
