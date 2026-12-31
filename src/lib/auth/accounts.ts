@@ -20,6 +20,24 @@ export function checkNewPassword(password: string): string {
   return password;
 }
 
+/** Creates a player's account and signs them in. */
+export async function signUp(pool: Pool, fullName: string, phone: string, password: string): Promise<string> {
+  const hash = await hashPassword(checkNewPassword(password));
+  const { rows } = await pool.query<{ id: string }>(
+    `INSERT INTO users (full_name, phone_msisdn, password_hash) VALUES ($1, $2, $3)
+     ON CONFLICT (phone_msisdn) DO NOTHING RETURNING id`,
+    [fullName, phone, hash],
+  );
+  if (!rows[0]) throw new UserError("That phone number already has an account. Sign in instead.");
+  return createSession(pool, rows[0].id);
+}
+
+/** Turf teams start at their turfs, players at their bookings. */
+export async function getStartPage(pool: Pool, token: string): Promise<string> {
+  const user = await findSessionUser(pool, token);
+  return user && (await listTurfs(pool, user)).length + Number(user.isPlatformAdmin) > 0 ? "/admin" : "/bookings";
+}
+
 async function createSession(pool: Pool, userId: string): Promise<string> {
   const token = randomBytes(32).toString("base64url");
   await pool.query("DELETE FROM sessions WHERE user_id = $1 AND expires_at <= NOW()", [userId]);

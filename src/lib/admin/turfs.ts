@@ -25,6 +25,8 @@ export type TurfDetails = {
   cancellationNoticeHours: number;
 };
 export type NewMember = { fullName: string; phone: string; temporaryPassword: string; role: TurfRole };
+/** The name on the account, when the phone number already had one. */
+export type Added = { existingAccount: string | null };
 export type Member = { userId: string; fullName: string; phone: string; role: TurfRole };
 
 const slugify = (name: string) =>
@@ -34,8 +36,8 @@ const slugify = (name: string) =>
  * Someone who already has an account is added with it, and keeps their own
  * password: otherwise one turf could take over another turf's staff account.
  */
-async function insertMember(client: PoolClient, turfId: string, member: NewMember): Promise<"new" | "existing"> {
-  const found = await client.query<{ id: string }>("SELECT id FROM users WHERE phone_msisdn = $1", [member.phone]);
+async function insertMember(client: PoolClient, turfId: string, member: NewMember): Promise<Added> {
+  const found = await client.query<{ id: string; full_name: string }>("SELECT id, full_name FROM users WHERE phone_msisdn = $1", [member.phone]);
   let userId = found.rows[0]?.id;
   if (!userId) {
     const hash = await hashPassword(checkNewPassword(member.temporaryPassword));
@@ -47,7 +49,7 @@ async function insertMember(client: PoolClient, turfId: string, member: NewMembe
     userId = created.rows[0].id;
   }
   await client.query("INSERT INTO turf_members (turf_id, user_id, role) VALUES ($1, $2, $3)", [turfId, userId, member.role]);
-  return found.rowCount ? "existing" : "new";
+  return { existingAccount: found.rows[0]?.full_name ?? null };
 }
 
 export async function createTurf(
@@ -55,7 +57,7 @@ export async function createTurf(
   name: string,
   location: string,
   admin: Omit<NewMember, "role">,
-): Promise<"new" | "existing"> {
+): Promise<Added> {
   return inTransaction(pool, async (client) => {
     await client.query("SELECT pg_advisory_xact_lock(hashtextextended('turf-slug', 0))");
     const base = slugify(name);
@@ -99,7 +101,7 @@ export async function listMembers(pool: Pool, turfId: string): Promise<Member[]>
   return rows;
 }
 
-export async function addMember(pool: Pool, turfId: string, member: NewMember): Promise<"new" | "existing"> {
+export async function addMember(pool: Pool, turfId: string, member: NewMember): Promise<Added> {
   try {
     return await inTransaction(pool, (client) => insertMember(client, turfId, member));
   } catch (error) {

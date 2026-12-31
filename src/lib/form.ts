@@ -29,6 +29,11 @@ export function oneOf<T extends string>(form: FormData, name: string, label: str
   return match;
 }
 
+/** Only paths on this site, so a crafted link can't send someone elsewhere after signing in. */
+export function safePath(value: unknown): string | null {
+  return typeof value === "string" && /^\/(?![/\\])[^\s\\]{0,300}$/.test(value) ? value : null;
+}
+
 export function isId(value: unknown): value is string {
   return typeof value === "string" && /^[1-9]\d{0,17}$/.test(value);
 }

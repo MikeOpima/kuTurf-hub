@@ -117,7 +117,7 @@ test("a maintenance block hides the slots it covers and can't cover a booking", 
 
 test("staff can't cancel a player's online booking, but an admin can", async () => {
   const { id } = await reserve(pool, {
-    type: "ONLINE", pitchId: pitchA, bookedBy: adminA.id, createdBy: adminA.id, totalUgx: 1, depositUgx: 1,
+    type: "ONLINE", hold: true, pitchId: pitchA, bookedBy: adminA.id, createdBy: adminA.id, totalUgx: 1, depositUgx: 1,
     startsAt: new Date("2035-02-01T10:00Z"), endsAt: new Date("2035-02-01T11:00Z"),
   });
   await pool.query("UPDATE bookings SET status = 'CONFIRMED' WHERE id = $1", [id]);
@@ -127,7 +127,7 @@ test("staff can't cancel a player's online booking, but an admin can", async () 
 
 test("adding someone who has an account never changes their password", async () => {
   const added = await addMember(pool, turfA, { fullName: "Renamed", phone: "256700000002", temporaryPassword: "attacker-pass", role: "STAFF" });
-  expect(added).toBe("existing");
+  expect(added).toEqual({ existingAccount: "Admin B" });
   await expect(signIn(pool, "256700000002", "attacker-pass")).rejects.toThrow("don't match");
   expect((await signedIn("256700000002")).fullName).toBe("Admin B");
 });

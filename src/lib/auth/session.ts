@@ -8,7 +8,7 @@ import { endSession, findSessionUser, getTurfAccess, SESSION_DAYS, type TurfRole
 
 const COOKIE = "kuturf_session";
 
-const currentUser = cache(async (): Promise<User | null> => {
+export const currentUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   return token ? findSessionUser(getPool(), token) : null;
 });
@@ -31,12 +31,13 @@ export async function clearSession() {
 }
 
 /** For the change-password page only; everything else uses requireUser. */
-export async function requireSignedIn(): Promise<User> {
-  return (await currentUser()) ?? redirect("/sign-in");
+export async function requireSignedIn(returnTo?: string): Promise<User> {
+  return (await currentUser()) ?? redirect(returnTo ? `/sign-in?next=${encodeURIComponent(returnTo)}` : "/sign-in");
 }
 
-export async function requireUser(): Promise<User> {
-  const user = await requireSignedIn();
+/** Sends signed-out visitors to sign in, then back to returnTo. */
+export async function requireUser(returnTo?: string): Promise<User> {
+  const user = await requireSignedIn(returnTo);
   if (user.mustChangePassword) redirect("/account/password");
   return user;
 }

@@ -27,7 +27,8 @@ body {
   }
   /* 16px text stops phones zooming in when a field is tapped. */
   .field input:not([type="checkbox"]),
-  .field select {
+  .field select,
+  .field textarea {
     @apply min-h-11 w-full rounded-md border border-line bg-white px-3 text-base font-normal;
   }
   .button {

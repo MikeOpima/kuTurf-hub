@@ -6,6 +6,9 @@ export const HOLD_MINUTES = 5;
 
 const EXCLUSION_VIOLATION = "23P01";
 
+/** Without a deposit up front, this stops one person taking every slot. */
+export const MAX_UPCOMING_BOOKINGS = 3;
+
 export class SlotTakenError extends UserError {
   constructor() {
     super("There is already a booking at this time.");
@@ -22,20 +25,33 @@ type Reservation = {
   totalUgx: number;
   depositUgx: number;
 } & (
-  | { type: "ONLINE"; bookedBy: string }
+  | { type: "ONLINE"; bookedBy: string; hold: boolean }
   | { type: "WALK_IN"; customerName: string; customerPhone: string | null }
   | { type: "MAINTENANCE"; note: string }
 );
 
 /**
- * The one way to put anything on a pitch's calendar. Online bookings start as a
- * short hold while the player pays; the rest are confirmed straight away.
+ * The one way to put anything on a pitch's calendar. An online booking can start
+ * as a short hold while the player pays; the rest are confirmed straight away.
  * Throws SlotTakenError if any part of the time is gone.
  */
 export async function reserve(pool: Pool, r: Reservation): Promise<{ id: string; holdExpiresAt: Date | null }> {
   const online = r.type === "ONLINE";
+  const hold = online && r.hold;
   try {
     return await inTransaction(pool, async (client) => {
+      if (online) {
+        await client.query("SELECT pg_advisory_xact_lock(hashtextextended('player:' || $1::text, 0))", [r.bookedBy]);
+        const { rows } = await client.query<{ count: number }>(
+          `SELECT COUNT(*)::int AS count FROM bookings
+           WHERE booked_by = $1 AND booking_type = 'ONLINE' AND ends_at > NOW()
+             AND (status = 'CONFIRMED' OR (status = 'HELD' AND hold_expires_at > clock_timestamp()))`,
+          [r.bookedBy],
+        );
+        if (rows[0].count >= MAX_UPCOMING_BOOKINGS) {
+          throw new UserError(`You can have ${MAX_UPCOMING_BOOKINGS} upcoming bookings at a time.`);
+        }
+      }
       // One reservation at a time per pitch, so simultaneous requests queue up
       // rather than deadlock. The bookings_no_overlap constraint is the real guarantee.
       await client.query(
@@ -62,12 +78,12 @@ export async function reserve(pool: Pool, r: Reservation): Promise<{ id: string;
           r.createdBy,
           r.type === "WALK_IN" ? r.customerName : r.type === "MAINTENANCE" ? r.note : null,
           r.type === "WALK_IN" ? r.customerPhone : null,
-          online ? "HELD" : "CONFIRMED",
+          hold ? "HELD" : "CONFIRMED",
           r.startsAt,
           r.endsAt,
           r.totalUgx,
           r.depositUgx,
-          online ? HOLD_MINUTES : null, // no minutes means no expiry
+          hold ? HOLD_MINUTES : null, // no minutes means no expiry
         ],
       );
       return { id: rows[0].id, holdExpiresAt: rows[0].hold_expires_at };

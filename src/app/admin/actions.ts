@@ -16,13 +16,13 @@ export async function createTurfAction(_: ActionState, form: FormData) {
   await requirePlatformAdmin();
   return runAction(async () => {
     const name = text(form, "name", "the turf's name", 120);
-    const account = await createTurf(getPool(), name, text(form, "location", "the location", 150), {
+    const { existingAccount } = await createTurf(getPool(), name, text(form, "location", "the location", 150), {
       fullName: text(form, "adminName", "the admin's name", 120),
       phone: phone(form, "adminPhone"),
       temporaryPassword: String(form.get("temporaryPassword") ?? ""),
     });
-    return account === "existing"
-      ? `${name} added. Its admin already had an account and keeps their own password.`
+    return existingAccount
+      ? `${name} added. That phone number already had an account, named ${existingAccount}, which is now its admin. If that isn't the right person, change the turf's team now.`
       : `${name} added. Give its admin their phone number and temporary password to sign in.`;
   });
 }

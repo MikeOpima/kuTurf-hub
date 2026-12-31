@@ -3,6 +3,7 @@ import { Pool, type PoolClient } from "pg";
 // Next.js reloads modules in development; reuse one pool instead of leaking them.
 const globalForDb = globalThis as unknown as { pool?: Pool };
 
+/** In pages, await params or cookies first: the build runs each page up to that point, with no database. */
 export function getPool(): Pool {
   if (!globalForDb.pool) {
     const connectionString = process.env.DATABASE_URL;
