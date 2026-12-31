@@ -42,7 +42,11 @@ test("a phone number can only sign up once, and players and admins start in diff
 });
 
 test("two players after the same slot: one gets it", async () => {
-  const results = await Promise.allSettled([book(captain), book(rival)]);
+  // Pick the slot once: looking it up per player could give the second one the next free slot.
+  const [slotId] = await slotIds();
+  const results = await Promise.allSettled(
+    [captain, rival].map((userId) => bookSlot(pool, turfId, userId, { slotId, date, teams })),
+  );
   expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
 });
 
