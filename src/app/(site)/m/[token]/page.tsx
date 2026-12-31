@@ -7,7 +7,8 @@ import { getSharedMatch } from "@/lib/player/bookings";
 export const metadata: Metadata = { title: "Your match | KuTurf Hub", robots: { index: false }, referrer: "no-referrer" };
 
 export default async function SharedMatchPage({ params }: PageProps<"/m/[token]">) {
-  const match = await getSharedMatch(getPool(), (await params).token);
+  const { token } = await params;
+  const match = await getSharedMatch(getPool(), token);
   if (!match) notFound();
   return <main><MatchDetails match={match} /></main>;
 }

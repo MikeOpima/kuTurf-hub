@@ -8,7 +8,8 @@ import { findTurf, isBookableDate } from "@/lib/player/bookings";
 import { addDays, formatDay, formatTime, formatUgx, kampalaDate } from "@/lib/time";
 
 export default async function TurfPage({ params, searchParams }: PageProps<"/t/[slug]">) {
-  const turf = await findTurf(getPool(), (await params).slug);
+  const { slug } = await params;
+  const turf = await findTurf(getPool(), slug);
   if (!turf) notFound();
   const asked = (await searchParams).date;
   const now = new Date();

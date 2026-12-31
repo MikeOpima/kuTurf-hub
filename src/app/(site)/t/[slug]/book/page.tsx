@@ -10,7 +10,8 @@ import { findTurf, getBookableSlot } from "@/lib/player/bookings";
 import { formatDay, formatTime, formatUgx, kampalaDate } from "@/lib/time";
 
 export default async function BookPage({ params, searchParams }: PageProps<"/t/[slug]/book">) {
-  const turf = await findTurf(getPool(), (await params).slug);
+  const { slug } = await params;
+  const turf = await findTurf(getPool(), slug);
   const { slot: slotId, date } = await searchParams;
   if (!turf || !isId(slotId) || typeof date !== "string") notFound();
   await requireUser(`/t/${turf.slug}/book?slot=${slotId}&date=${encodeURIComponent(date)}`);
