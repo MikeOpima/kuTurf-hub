@@ -1,0 +1,11 @@
+# The demo on Netlify. Having @netlify/database in package.json is what makes Netlify
+# create a database (NETLIFY_DB_URL) and run the migrations when it publishes.
+[build]
+command = "npm run build"
+publish = ".next"
+
+[build.environment]
+NODE_VERSION = "22"
+
+[database.migrations]
+path = "migrations"
