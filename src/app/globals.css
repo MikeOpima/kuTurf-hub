@@ -1,47 +1,101 @@
 @import "tailwindcss";
 
+/* Dark slate, charcoal panels and one bright lime. See docs/design.md. */
 @theme {
-  --color-page: #f5f7f4;
-  --color-ink: #17211b;
-  --color-muted: #55635a;
-  --color-line: #d9e0da;
-  --color-turf: #14693a;
-  --color-turf-dark: #0e4f2b;
-  --color-turf-tint: #e4f1e8;
-  --color-danger: #a62b1f;
-  --font-sans: system-ui, sans-serif;
+  --color-page: #3b4444;
+  --color-slate: #8b9896;
+  --color-surface: #252b2b;
+  --color-raised: #323a3a;
+  --color-night: #0b0d0d;
+  --color-ink: #ffffff;
+  --color-muted: #bcc7c5;
+  --color-line: #4a5453;
+  --color-turf: #c8ff00;
+  --color-turf-dark: #b2e600;
+  --color-turf-tint: #37431f;
+  --color-danger: #ff9b8f;
+  --color-danger-strong: #b93224;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --radius-card: 1.25rem;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  /* Inter's large-size letterforms are used for headings automatically. */
+  font-optical-sizing: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-turf);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 @layer components {
+  /* Headings: large and tightly spaced. */
+  .display {
+    @apply text-[clamp(2.75rem,8.5vw,5.75rem)] leading-[1.02] font-medium tracking-[-0.045em] text-balance;
+  }
+  .title {
+    @apply text-4xl leading-[1.05] font-medium tracking-[-0.04em] text-balance sm:text-5xl;
+  }
+  .heading {
+    @apply text-xl leading-tight font-medium tracking-[-0.025em];
+  }
+  /* Small capitals, for navigation and short labels. */
+  .label {
+    @apply text-xs font-semibold tracking-[0.06em] uppercase;
+  }
+  /* The floating bar at the top of every page. */
+  .bar {
+    @apply rounded-xl bg-surface/80 shadow-lg shadow-black/15 backdrop-blur-md;
+  }
   .card {
-    @apply rounded-lg border border-line bg-white p-4;
+    @apply rounded-card bg-surface p-5;
+  }
+  a.card {
+    @apply transition-colors hover:bg-raised;
   }
   .field {
-    @apply flex flex-col gap-1 text-sm font-medium;
+    @apply flex flex-col gap-1.5 text-sm font-medium;
   }
   /* 16px text stops phones zooming in when a field is tapped. */
   .field input:not([type="checkbox"]),
   .field select,
-  .field textarea {
-    @apply min-h-11 w-full rounded-md border border-line bg-white px-3 text-base font-normal;
+  .field textarea,
+  .input {
+    @apply min-h-12 w-full rounded-xl border border-slate bg-raised px-3.5 text-base font-normal text-ink placeholder:text-muted;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-turf);
   }
   .button {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-turf px-4 font-medium text-white hover:bg-turf-dark disabled:opacity-60;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-turf px-5 text-[0.8125rem] font-bold tracking-[0.04em] whitespace-nowrap text-night uppercase transition-colors hover:bg-turf-dark disabled:opacity-60;
+  }
+  .button-light {
+    @apply bg-white text-night hover:bg-[#dfe5e4];
   }
   .button-quiet {
-    @apply border border-line bg-white text-ink hover:bg-page;
+    @apply bg-night text-white hover:bg-black;
   }
   .button-danger {
-    @apply bg-danger hover:bg-danger;
+    @apply bg-danger-strong text-white hover:bg-[#9d291d];
   }
   .link {
-    @apply text-turf underline underline-offset-2;
+    @apply text-turf underline underline-offset-4;
   }
   summary {
     @apply cursor-pointer py-2 font-medium text-turf;
