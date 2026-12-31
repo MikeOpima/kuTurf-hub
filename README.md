@@ -6,7 +6,7 @@ book a slot, then share a QR code so their teammates see the same match page.
 
 ## Run it locally
 
-You need Node.js 22.12 or newer and Docker.
+You need Node.js 22.18 or newer and Docker.
 
 ```sh
 npm install
@@ -15,6 +15,21 @@ docker compose up -d
 DATABASE_URL=postgres://kuturf:kuturf@localhost:5432/kuturf npm run migrate up
 npm run dev
 ```
+
+Create the first KuTurf Hub admin, who can then add turfs and their admins at `/admin`.
+It prints a temporary password. Running it again for the same number sets a new one.
+
+```sh
+DATABASE_URL=postgres://kuturf:kuturf@localhost:5432/kuturf npm run create-platform-admin -- "Your Name" 256772123456
+```
+
+## Who can do what
+
+| Role | Access |
+| --- | --- |
+| KuTurf Hub admin | Every turf, plus adding turfs and resetting passwords |
+| Turf admin | Everything in their own turf: bookings, pitches, prices, team, settings |
+| Turf staff | Their own turf's bookings: walk-ins, check-ins, maintenance blocks |
 
 ## Tests
 

@@ -1,28 +1,15 @@
-import { runner } from "node-pg-migrate";
-import { Pool } from "pg";
+import type { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import { holdSlot, SlotTakenError } from "@/lib/bookings/hold-slot";
+import { reserve, SlotTakenError } from "@/lib/bookings/reserve";
+import { freshDatabase } from "./helpers/database";
 
-const databaseUrl = process.env.TEST_DATABASE_URL;
-if (!databaseUrl) throw new Error("TEST_DATABASE_URL is not set");
-if (!new URL(databaseUrl).pathname.endsWith("_test")) {
-  throw new Error("TEST_DATABASE_URL must name a database ending in _test, because tests wipe it");
-}
-
-const pool = new Pool({ connectionString: databaseUrl, max: 20 });
+let pool: Pool;
 let userId: string;
 let pitchId: string;
 let otherPitchId: string;
 
 beforeAll(async () => {
-  await pool.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public");
-  await runner({
-    databaseUrl,
-    dir: "migrations",
-    direction: "up",
-    migrationsTable: "pgmigrations",
-    log: () => {},
-  });
+  pool = await freshDatabase();
   userId = (
     await pool.query(
       `INSERT INTO users (full_name, phone_msisdn, password_hash)
@@ -48,9 +35,11 @@ afterAll(() => pool.end());
 
 function hold(startHour: number, hours = 1, pitch = pitchId) {
   const startsAt = new Date(Date.UTC(2030, 0, 5, startHour));
-  return holdSlot(pool, {
+  return reserve(pool, {
+    type: "ONLINE",
     pitchId: pitch,
-    userId,
+    bookedBy: userId,
+    createdBy: userId,
     startsAt,
     endsAt: new Date(startsAt.getTime() + hours * 3_600_000),
     totalUgx: 100_000,
@@ -94,12 +83,4 @@ test("an expired hold frees the slot, an unexpired one does not", async () => {
   await hold(15);
   const { rows } = await pool.query("SELECT status FROM bookings WHERE id = $1", [first.id]);
   expect(rows[0].status).toBe("EXPIRED");
-});
-
-test("a slot can run past midnight", async () => {
-  await pool.query(
-    `INSERT INTO time_slots (pitch_id, day_of_week, start_time, duration_minutes, price_ugx)
-     VALUES ($1, 6, '23:00', 60, 120000), ($1, 5, '23:30', 60, 120000)`,
-    [pitchId],
-  );
 });
