@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getPool } from "@/lib/db";
+import { prepareDemo } from "@/lib/demo";
 import { listPublicTurfs } from "@/lib/player/bookings";
 
 export default function Home() {
@@ -20,7 +21,11 @@ export default function Home() {
 
 async function Turfs() {
   await connection();
-  const turfs = await listPublicTurfs(getPool());
+  let turfs = await listPublicTurfs(getPool());
+  if (!turfs.length) {
+    await prepareDemo(getPool());
+    turfs = await listPublicTurfs(getPool());
+  }
   if (!turfs.length) return <p>No turfs are taking bookings yet. Check back soon.</p>;
   return (
     <ul className="grid gap-3 sm:grid-cols-2">

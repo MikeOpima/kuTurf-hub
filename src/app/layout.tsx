@@ -15,7 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         {demoPassword() && (
           <p className="bg-ink px-4 py-2 text-center text-sm text-white">
-            Demo: no real money moves. <Link href="/demo" className="underline underline-offset-2">How to try it</Link>
+            Demo: no real money moves. <Link href="/sign-in" className="underline underline-offset-2">Choose a demo account</Link>
           </p>
         )}
         {children}
